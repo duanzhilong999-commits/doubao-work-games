@@ -2,6 +2,9 @@
 
 一个纯静态的游戏入口站：根目录一个 `index.html` 统管 11 组作品、12 个可玩入口，每款游戏都是独立目录、独立运行，互不干扰。
 
+- 线上地址：<https://doubao-work-games.onrender.com>
+- 代码仓库：<https://github.com/duanzhilong999-commits/doubao-work-games>
+
 ## 目录结构
 
 ```
@@ -36,11 +39,19 @@ python -m http.server 8080
 
 ## 部署到 Render
 
-### 方式一：Blueprint（推荐，仓库里已有 render.yaml）
+### 当前线上实例（已上线）
 
-1. 把整个 `games-portal/` 推到 GitHub（根目录就是本目录，`index.html` 在最外层）。
+- 服务名：`doubao-work-games`（Static Site，Singapore 区域，免费实例）
+- 源码接入方式：**Public Git Repository**（填 `https://github.com/duanzhilong999-commits/doubao-work-games`，分支 `main`）
+- Build Command：留空；Publish Directory：`.`
+
+> 注意：Render 对「公开仓库」方式创建的服务**不提供推送自动部署**，改完代码 push 之后要回 Dashboard 点 **Manual Deploy → Deploy latest commit**。若想要 push 即自动部署，有两种办法：① 在 Render 的 GitHub App 授权里把这个仓库加进去，改用 Git Provider 方式接同一个仓库；② 用下面的 Blueprint 方式重建成 Blueprint 服务。
+
+### 方式一：Blueprint（带自动部署）
+
+1. 在 Render 的 GitHub App 安装设置里，允许访问 `doubao-work-games` 仓库。
 2. Render 控制台 → **New → Blueprint** → 选这个仓库 → Apply。
-3. 会自动建一个 Static Site，发布目录为 `.`，无构建命令。
+3. `render.yaml` 会建一个 Static Site，发布目录 `.`，无构建命令，之后 push 即自动部署。
 
 ### 方式二：手动建 Static Site
 
