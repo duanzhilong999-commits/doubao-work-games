@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>东野圭吾风 · 推理破案游戏</title>
+<style>
+  :root{
+    --bg:#0f1115; --panel:#171a21; --ink:#e8eaed; --muted:#9aa3af;
+    --line:#2a2f3a; --accent:#4f9dff; --accent-soft:#16263d;
+    --good:#34d399; --bad:#f87171; --warn:#fbbf24;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+       background:var(--bg);color:var(--ink);line-height:1.7;}
+  header{padding:22px 24px;border-bottom:1px solid var(--line);background:var(--panel);}
+  header h1{margin:0;font-size:22px;letter-spacing:.5px;}
+  header p{margin:4px 0 0;color:var(--muted);font-size:14px;}
+  .tabs{display:flex;flex-wrap:wrap;gap:8px;padding:14px 24px 0;background:var(--panel);border-bottom:1px solid var(--line);}
+  .tab{padding:9px 16px;border:1px solid var(--line);border-bottom:none;border-radius:10px 10px 0 0;
+       background:#11141a;color:var(--muted);cursor:pointer;font-size:14px;user-select:none;}
+  .tab.active{background:var(--panel);color:var(--accent);font-weight:600;border-color:var(--line);}
+  .panel{display:none;padding:22px 24px;max-width:880px;margin:0 auto;}
+  .panel.active{display:block;}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:16px;}
+  .card h2{margin:0 0 4px;font-size:18px;}
+  .series{display:inline-block;font-size:12px;color:var(--warn);border:1px solid #3a3320;
+          background:#211d12;padding:2px 9px;border-radius:999px;margin-bottom:10px;}
+  .bg{font-size:14px;color:#cfd4dc;}
+  .clues{margin:10px 0 4px;padding-left:18px;font-size:14px;color:#d7dbe2;}
+  .clues li{margin:5px 0;}
+  .q{font-size:15px;font-weight:600;margin:14px 0 8px;}
+  .opt{display:block;width:100%;text-align:left;margin:7px 0;padding:11px 13px;border:1px solid var(--line);
+       border-radius:10px;background:#11141a;color:var(--ink);cursor:pointer;font-size:14px;}
+  .opt:hover{border-color:var(--accent);}
+  .opt.correct{border-color:var(--good);background:#0f2a20;}
+  .opt.wrong{border-color:var(--bad);background:#2a1414;}
+  .exp{margin-top:12px;font-size:13.5px;color:var(--muted);display:none;background:#11141a;
+       border:1px solid var(--line);padding:12px 14px;border-radius:10px;}
+  .exp b{color:var(--accent);}
+  .notes{width:100%;min-height:60px;margin-top:12px;background:#11141a;color:var(--ink);
+         border:1px solid var(--line);border-radius:10px;padding:10px;font-family:inherit;font-size:13px;resize:vertical;}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px;}
+  button{font-family:inherit;font-size:13px;border:1px solid var(--accent);background:var(--accent);color:#fff;
+         padding:7px 13px;border-radius:9px;cursor:pointer;}
+  button.ghost{background:transparent;color:var(--accent);}
+  footer{padding:18px 24px;color:var(--muted);font-size:12px;text-align:center;border-top:1px solid var(--line);}
+</style>
+</head>
+<body>
+<header>
+  <h1>🕵️ 东野圭吾风 · 推理破案游戏</h1>
+  <p>四个原创案件，分别对应密室诡计、不在场证明、陈述逻辑、身份误导——都是东野笔下最经典的「手法」。案件均为原创，仅借用其系列风格。</p>
+</header>
+
+<div class="tabs" id="tabs"></div>
+<div id="cases"></div>
+
+<footer>每个案件都保证有唯一解。先自己推，再点「显示解析」对照。祝破案顺利。 🔍</footer>
+
+<script>
+const CASES=[
+{
+  title:"案件一 · 二楼书房的密室",
+  series:"伽利略系列 · 物理密室风",
+  bg:"知名作家山田被发现死于自家二楼的独立书房。书房门从内侧用老式插销反锁，窗户从内锁死、无通风口，钥匙在死者口袋里。桌上倒着一杯红酒，地上有碎玻璃，残液检测为普通红酒（无毒）。法医推断死亡时间约昨晚 23:00。",
+  clues:[
+    "插销是上下滑动式，必须从房间内侧才能推上。",
+    "房门下方与地面之间有约 2mm 的缝隙。",
+    "案发当晚下雨，但窗外台阶完全干燥——说明无人从窗户进出。",
+    "邻居 23:00 左右听到一声轻微的「咔哒」声，来自书房方向。",
+    "死者口袋里的钥匙是房间唯一一把，且一直未离身。",
+    "红酒无毒，现场无打斗痕迹，疑似先被迷晕再被置于密室。"
+  ],
+  q:"凶手是如何制造出这个「从内反锁」的密室的？",
+  options:[
+    "死者是自杀，先反锁房门再服毒（但红酒无毒，且无毒物）",
+    "凶手离开房间后，用细线/钓鱼线从门缝下方穿入，从外侧拉下内侧插销",
+    "凶手作案后从未离开，一直藏在房间暗处，直到警察破门",
+    "凶手从窗外用钓竿把插销推上，再原路返回（但窗外台阶干燥，排除）"
+  ],
+  answer:1,
+  exp:"<b>答案：细线拉插销。</b> 门缝虽只有 2mm，但足够穿入一根细钓鱼线。凶手在门外将线绕过内侧插销的孔洞/凸起，关门后向两侧轻拉，使插销滑落卡死，制造「从内反锁」的假象。邻居听到的「咔哒」声正是插销落下的声音；窗外台阶干燥彻底排除了窗户进出；红酒无毒说明死者并非死于密室之内，而是被迷晕后布置。经典物理密室诡计——汤川学最爱的那种「用常识反推机关」。"
+},
+{
+  title:"案件二 · 快了四十分钟的手表",
+  series:"加贺恭一郎系列 · 不在场证明风",
+  bg:"公司高管被害，真实死亡时间经法医精确判定为 22:00。三名嫌疑人当晚均声称 22:00 时不在现场。警方逐一核查后，有两人的不在场证明坚如磐石，只有一人露出了破绽。",
+  clues:[
+    "甲称『21:00 就到家睡觉，妻子全程可证』——妻子证词与小区监控一致，铁证。",
+    "乙称『21:30–23:00 在市图书馆』——借书记录 21:35，入口监控 21:30 进、23:00 出，铁证。",
+    "丙称『21:45 起在健身房，前台登记 21:45』——看似铁证。",
+    "丙的手机在 22:05 接到一通信号，定位显示其位于案发现场周边 200 米内。",
+    "丙的运动手环 21:45–22:30 无任何心率记录，说明手环被摘下、人并未在运动。",
+    "丙的手表比标准时间快了 40 分钟（对照新闻联播 19:00 播出时，丙家钟显示 19:40）。",
+    "健身房前台后来承认：21:45 的『登记』是丙提前托朋友代刷的。"
+  ],
+  q:"谁是凶手？他用了什么诡计伪造不在场证明？",
+  options:[
+    "甲——利用妻子包庇，伪造在家证词",
+    "乙——潜入图书馆监控盲区后溜出作案",
+    "丙——手表快 40 分钟 + 托人代刷登记，掩盖 22:00 真在案发现场",
+    "三人都无罪，凶手是外来者"
+  ],
+  answer:2,
+  exp:"<b>答案：丙。</b> 诡计是「被拨快的手表 + 代刷登记」双重伪装。丙的手表快 40 分钟，让他误以为自己 21:45 就到了健身房（实际那是真实时间 22:25）；中间 21:45–22:25 的真实时段，他正在案发现场，并于 22:00 下手。手机 22:05 的现场基站信号、手环脱落无心率、朋友承认代刷登记，三处铁证合力戳穿了这张伪证网。甲、乙的 alibi 都有独立第三方与时间戳佐证，无法推翻——这正是加贺式『盯住唯一没有客观印证的口供』的破案法。"
+},
+{
+  title:"案件三 · 三句供词",
+  series:"逻辑流 · 陈述推理风",
+  bg:"案发现场只有甲、乙、丙三人曾靠近。警方分别录口供，已知：<b>凶手就在三人之中，且只有凶手说谎，其余两人都说真话。</b>",
+  clues:[
+    "甲说：『我没有杀他。』",
+    "乙说：『甲在说谎，甲就是凶手。』",
+    "丙说：『乙不是凶手。』",
+    "规则：恰好一人说谎，且说谎者必为凶手。"
+  ],
+  q:"根据以上陈述与规则，凶手是谁？",
+  options:[
+    "甲",
+    "乙",
+    "丙",
+    "无法判断"
+  ],
+  answer:0,
+  exp:"<b>答案：甲。</b> 用排除法：若甲是凶手→甲说谎（『我没杀』为假）✓；乙说『甲说谎且甲是凶手』两句皆真→乙说真话✓；丙说『乙不是凶手』（凶手是甲）为真→丙说真话✓。仅甲一人说谎，完全自洽。若乙是凶手→乙说谎，但丙说『乙不是凶手』也会变成假话，出现两名说谎者，违背规则；若丙是凶手→同理乙也会说谎，矛盾。故唯一解是甲。东野许多本格短篇都靠这种『谁在说谎』的纯逻辑收口。"
+},
+{
+  title:"案件四 · 雨夜的红衣人",
+  series:"新参者系列 · 身份误导风",
+  bg:"雨夜，富人区发生入室抢劫杀人。唯一目击者（隔着马路、雨天昏暗）称看到『一个穿红衣的高个男子』从现场逃走。警方据此排查，却卡在身高与性别上。",
+  clues:[
+    "现场监控（较近）拍到逃跑者身高约 165cm，与目击者说的『高个』明显矛盾。",
+    "一件红色连帽衫在健身房储物柜被发现，属于常客美咲。",
+    "嫌疑人健太（男，178cm）：母亲证其整晚在家，现场泥脚印鞋码 37，与健太 44 码不符，排除。",
+    "嫌疑人翔（男，170cm）：无不在场证明，但鞋码 42，与现场 37 码不符，排除。",
+    "嫌疑人美咲（女，165cm）：称案发时在健身房，鞋码恰好 37，与现场泥脚印吻合。",
+    "连帽衫 + 雨天 + 远距离，足以让目击者误判性别与身高。"
+  ],
+  q:"真正的凶手是谁？叙述性诡计藏在哪？",
+  options:[
+    "健太——高个男子符合目击描述",
+    "翔——无不在场证明，最可疑",
+    "美咲——红衣连帽衫 + 165cm + 37码鞋，目击者被『高个男子』误导",
+    "是团伙，男女配合作案"
+  ],
+  answer:2,
+  exp:"<b>答案：美咲。</b> 诡计是『先入为主的身份误导』：目击者一句『红衣高个男子』让所有人先入为主去搜高个男性，但近距离监控显示逃跑者仅 165cm；红色连帽衫正是美咲的，连帽+雨天模糊了性别轮廓，鞋码 37 与现场泥脚印精确吻合，身高也与监控一致。健太、翔因鞋码被硬排除。东野在《新参者》里最擅长——『你以为你看到的是真相，其实只是你愿意相信的版本』，先拆掉目击者的偏见，真相就浮出来了。"
+}
+];
+
+const tabs=document.getElementById('tabs');
+const box=document.getElementById('cases');
+CASES.forEach((c,i)=>{
+  const t=document.createElement('div');
+  t.className='tab'+(i===0?' active':'');
+  t.textContent=c.title.split(' · ')[0]+' · '+(c.title.split(' · ')[1]||'');
+  t.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById('case'+i).classList.add('active');
+  });
+  tabs.appendChild(t);
+
+  const p=document.createElement('section');
+  p.className='panel'+(i===0?' active':'');
+  p.id='case'+i;
+  let cluesHtml=c.clues.map(x=>'<li>'+x+'</li>').join('');
+  p.innerHTML=`
+    <div class="card">
+      <span class="series">${c.series}</span>
+      <h2>${c.title}</h2>
+      <div class="bg">${c.bg}</div>
+      <ul class="clues">${cluesHtml}</ul>
+      <div class="q">${c.q}</div>
+      <div class="opts"></div>
+      <button class="ghost" id="exp${i}">显示解析</button>
+      <div class="exp" id="exbox${i}">${c.exp}</div>
+      <textarea class="notes" placeholder="📝 推理笔记：在这里写下你的思路…"></textarea>
+    </div>`;
+  box.appendChild(p);
+
+  const optsBox=p.querySelector('.opts');
+  c.options.forEach((o,oi)=>{
+    const b=document.createElement('button');
+    b.className='opt';b.textContent=o;
+    b.addEventListener('click',()=>{
+      if(b.disabled)return;
+      optsBox.querySelectorAll('.opt').forEach(x=>x.disabled=true);
+      if(oi===c.answer){b.classList.add('correct');}
+      else{b.classList.add('wrong');optsBox.querySelectorAll('.opt')[c.answer].classList.add('correct');}
+      document.getElementById('exbox'+i).style.display='block';
+    });
+    optsBox.appendChild(b);
+  });
+  document.getElementById('exp'+i).addEventListener('click',()=>{
+    document.getElementById('exbox'+i).style.display='block';
+  });
+});
+</script>
+</body>
+</html>

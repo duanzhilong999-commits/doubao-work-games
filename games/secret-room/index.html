@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>百密一疏 · 万机阁机关密室</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20x='4'%20y='4'%20width='56'%20height='56'%20rx='8'%20fill='%23A63A2C'/%3E%3Ctext%20x='32'%20y='45'%20font-size='36'%20text-anchor='middle'%20fill='%23F2EAD8'%20font-family='serif'%3E%E7%96%8F%3C/text%3E%3C/svg%3E">
+<style>
+/* ==================== 视觉体系 ==================== */
+:root{
+  --paper:#F2EAD8;        /* 宣纸 */
+  --paper-deep:#E6D9BD;   /* 旧宣纸 */
+  --ink:#26221B;          /* 浓墨 */
+  --ink-soft:#5C5444;     /* 中墨 */
+  --ink-faint:#8B8170;    /* 淡墨 */
+  --cinnabar:#A63A2C;     /* 朱砂 */
+  --cinnabar-deep:#86291E;/* 深朱砂 */
+  --gold:#B9862F;         /* 鎏金 */
+  --cyan:#3E5C6B;         /* 黛青 */
+  --serif:"Noto Serif SC","Songti SC","SimSun",serif;
+  --sans:"Noto Sans SC","Microsoft YaHei",sans-serif;
+  --frame-w:1000px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:auto}
+body{
+  margin:0;min-height:100vh;
+  background:
+    linear-gradient(180deg, rgba(38,34,27,.66) 0%, rgba(38,34,27,.30) 26%, rgba(38,34,27,.42) 74%, rgba(38,34,27,.78) 100%),
+    url("assets/room-bg.jpg") center / cover fixed;
+  color:var(--ink);
+  font-family:var(--serif);
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+/* 纸张噪点 */
+.grain{
+  position:fixed;inset:0;z-index:60;pointer-events:none;opacity:.055;
+  mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='240'%20height='240'%3E%3Cfilter%20id='n'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.9'%20numOctaves='2'/%3E%3C/filter%3E%3Crect%20width='240'%20height='240'%20filter='url(%23n)'%20opacity='0.6'/%3E%3C/svg%3E");
+}
+/* 漂浮墨点装饰 */
+.ink-dot{position:fixed;z-index:1;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 38% 35%, rgba(38,34,27,.32), rgba(38,34,27,.05) 62%, transparent 72%);}
+.ink-dot.d1{width:180px;height:180px;top:8%;left:4%;animation:drift 26s ease-in-out infinite alternate}
+.ink-dot.d2{width:110px;height:110px;bottom:12%;right:6%;animation:drift 20s ease-in-out infinite alternate-reverse}
+.ink-dot.d3{width:70px;height:70px;top:60%;left:84%;animation:drift 18s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translate(0,0)}to{transform:translate(-24px,18px)}}
+
+/* ==================== 顶栏 ==================== */
+.topbar{
+  position:relative;z-index:10;max-width:var(--frame-w);margin:0 auto;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:18px 22px 10px;color:var(--paper);
+}
+.brand{font-weight:700;letter-spacing:.12em;font-size:15px;color:var(--paper);display:flex;align-items:center;gap:8px}
+.brand .seal-mini{width:22px;height:22px;border-radius:4px;background:var(--cinnabar);color:var(--paper);font-size:13px;display:inline-flex;align-items:center;justify-content:center;font-weight:700}
+.progress{font-size:14px;letter-spacing:.06em;color:rgba(242,234,216,.9);display:flex;align-items:center;gap:10px}
+.progress .dots{display:flex;gap:5px}
+.progress .dots i{width:7px;height:7px;border-radius:50%;background:rgba(242,234,216,.35);display:inline-block}
+.progress .dots i.on{background:var(--cinnabar);box-shadow:0 0 0 2px rgba(166,58,44,.35)}
+.sound-btn{
+  width:38px;height:38px;border-radius:50%;border:1px solid rgba(242,234,216,.5);
+  background:rgba(38,34,27,.35);color:var(--paper);font-family:var(--sans);font-size:16px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;transition:background .2s;
+}
+.sound-btn:hover{background:rgba(38,34,27,.6)}
+.sound-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.sound-btn.off{opacity:.55}
+
+/* ==================== 卷轴画框 ==================== */
+.stage{position:relative;z-index:5;max-width:var(--frame-w);margin:6px auto 0;padding:0 18px 90px}
+.scroll{
+  position:relative;background:
+    linear-gradient(90deg, rgba(101,78,44,.16), rgba(101,78,44,0) 5%, rgba(101,78,44,0) 95%, rgba(101,78,44,.16)),
+    repeating-linear-gradient(0deg, rgba(166,58,44,.016) 0 1px, transparent 1px 3px),
+    var(--paper);
+  border:1px solid rgba(38,34,27,.3);
+  box-shadow:0 18px 60px rgba(20,16,10,.5), inset 0 0 60px rgba(101,78,44,.10);
+}
+.scroll::before,.scroll::after{
+  content:"";position:absolute;left:-8px;right:-8px;height:16px;z-index:3;
+  background:
+    repeating-linear-gradient(90deg, #4a3626 0 14px, #5d4530 14px 20px, #3c2b1e 20px 34px),
+    linear-gradient(#6b5138,#3c2b1e);
+  border-radius:8px;box-shadow:0 2px 6px rgba(20,16,10,.5);
+}
+.scroll::before{top:-8px}
+.scroll::after{bottom:-8px}
+.scroll .grip{position:absolute;top:-13px;bottom:-13px;width:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%, #7a5d3f, #3c2b1e 75%);box-shadow:0 2px 8px rgba(20,16,10,.6);z-index:4}
+.scroll .grip.l{left:-15px}
+.scroll .grip.r{right:-15px}
+.scroll-inner{padding:34px 30px 30px;position:relative;z-index:2;min-height:480px}
+
+/* ==================== 视图 ==================== */
+.view{display:none}
+.view.active{display:block;animation:viewIn .5s cubic-bezier(.22,1,.36,1) both}
+@keyframes viewIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ---- 通用：机关头部 ---- */
+.trap-head{text-align:center;margin-bottom:20px}
+.trap-no{display:inline-block;font-size:13px;letter-spacing:.3em;color:var(--cinnabar);border:1px solid var(--cinnabar);border-radius:3px;padding:3px 14px 3px 18px;margin-bottom:10px;font-weight:700}
+.trap-name{font-size:34px;font-weight:900;letter-spacing:.18em;margin:6px 0 8px;color:var(--ink)}
+.trap-quote{font-size:14px;color:var(--ink-soft);letter-spacing:.1em;line-height:1.9}
+.trap-quote b{color:var(--cinnabar);font-weight:700}
+
+/* ---- 谜题容器 ---- */
+.puzzle{display:flex;justify-content:center;align-items:center;margin:6px auto 18px;min-height:220px}
+.puzzle svg{max-width:100%;height:auto;display:block}
+.actions{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:4px}
+
+/* ---- 按钮（印章风）---- */
+.btn{
+  font-family:var(--serif);font-weight:700;font-size:16px;letter-spacing:.2em;color:var(--paper);
+  background:var(--cinnabar);border:1px solid var(--cinnabar-deep);border-radius:4px;
+  padding:12px 34px 12px 38px;cursor:pointer;position:relative;transition:background .2s,transform .1s;
+  box-shadow:0 3px 0 var(--cinnabar-deep);
+}
+.btn:hover{background:var(--cinnabar-deep)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--cinnabar-deep)}
+.btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.ghost{background:transparent;color:var(--ink-soft);border:1px solid var(--ink-faint);box-shadow:none}
+.btn.ghost:hover{background:rgba(38,34,27,.06);color:var(--ink)}
+.btn.small{padding:8px 18px 8px 22px;font-size:14px}
+.btn.gold{background:var(--gold);border-color:#8a6118;box-shadow:0 3px 0 #8a6118}
+.btn.gold:hover{background:#a57422}
+
+/* ---- 线索卷轴（卦象谱等）---- */
+.clue-wrap{text-align:center;margin-top:14px}
+.clue-btn{font-family:var(--serif);font-size:13px;color:var(--cyan);background:none;border:none;border-bottom:1px dashed var(--cyan);cursor:pointer;letter-spacing:.15em;padding:2px 4px}
+.clue-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.clue-panel{
+  display:none;margin:14px auto 0;max-width:560px;background:rgba(242,234,216,.85);
+  border:1px solid rgba(38,34,27,.25);border-radius:4px;padding:16px 18px;
+  font-size:14px;color:var(--ink-soft);line-height:1.9;text-align:left;
+  box-shadow:0 8px 24px rgba(38,34,27,.18);
+}
+.clue-panel.open{display:block;animation:viewIn .35s ease both}
+.clue-panel .clue-title{font-weight:700;color:var(--ink);letter-spacing:.2em;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.clue-panel .clue-title::before{content:"";width:14px;height:14px;background:var(--cinnabar);border-radius:2px;display:inline-block}
+
+/* ---- 印章反馈 ---- */
+.seal-burst{
+  position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);z-index:70;pointer-events:none;
+  width:120px;height:120px;border-radius:10px;background:var(--cinnabar);
+  display:flex;align-items:center;justify-content:center;
+  font-size:64px;font-weight:900;color:var(--paper);letter-spacing:.05em;
+  box-shadow:0 0 0 4px rgba(166,58,44,.25), 0 14px 40px rgba(20,16,10,.4);
+  opacity:0;
+}
+.seal-burst.show{animation:sealIn .9s cubic-bezier(.22,1,.36,1) both}
+@keyframes sealIn{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(2.6) rotate(24deg)}
+  55%{opacity:1;transform:translate(-50%,-50%) scale(.94) rotate(-6deg)}
+  78%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-3deg)}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(1.04) rotate(-3deg)}
+}
+
+/* ---- 画框震动（失败）---- */
+.shake{animation:shakeX .4s ease}
+@keyframes shakeX{0%,100%{transform:none}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+
+/* ---- 机关内部元素通用 ---- */
+.hex{fill:rgba(38,34,27,.85)}
+.g-ink{fill:var(--ink)}
+.g-ink-soft{fill:var(--ink-soft)}
+.g-paper{fill:var(--paper)}
+.g-line{stroke:var(--ink);stroke-width:2;fill:none}
+.g-cinnabar{fill:var(--cinnabar)}
+.g-gold{fill:var(--gold)}
+.g-idle{cursor:pointer}
+.g-idle:hover{filter:brightness(.92)}
+.g-idle.selected .ring{stroke:var(--cinnabar);stroke-width:3}
+.g-idle.selected .plate{filter:drop-shadow(0 0 6px rgba(166,58,44,.55))}
+.g-locked{opacity:.6}
+text.t-label{font-family:var(--serif);text-anchor:middle;dominant-baseline:central}
+
+/* ---- 底栏题跋 ---- */
+.hintbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:30;
+  background:linear-gradient(180deg, rgba(38,34,27,.86), rgba(38,34,27,.94));
+  color:var(--paper);border-top:2px solid var(--cinnabar);
+  padding:12px 20px;text-align:center;font-size:14px;letter-spacing:.12em;line-height:1.8;
+  min-height:56px;display:flex;align-items:center;justify-content:center;gap:10px;
+}
+.hintbar .hint-mark{color:var(--gold);font-weight:700;letter-spacing:.2em}
+.hintbar .hint-text{color:rgba(242,234,216,.92)}
+
+/* ---- Toast ---- */
+.toast{
+  position:fixed;left:50%;bottom:86px;transform:translateX(-50%) translateY(16px);z-index:80;
+  background:rgba(38,34,27,.92);color:var(--paper);border:1px solid rgba(242,234,216,.3);border-radius:6px;
+  padding:10px 22px;font-size:14px;letter-spacing:.1em;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;
+  max-width:86vw;text-align:center;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.err{border-color:var(--cinnabar)}
+.toast.ok{border-color:var(--gold)}
+
+/* ==================== 开场 ==================== */
+.start-hero{text-align:center;padding:14px 0 6px}
+.start-title{
+  font-size:clamp(56px, 11vw, 92px);font-weight:900;letter-spacing:.22em;line-height:1.12;margin:0;
+  color:var(--ink);text-shadow:0 2px 0 rgba(242,234,216,.6);
+}
+.start-title .zi{display:inline-block;transform:translateY(0)}
+.start-seal{
+  display:inline-block;margin:10px auto 6px;width:46px;height:46px;border-radius:6px;
+  background:var(--cinnabar);color:var(--paper);font-size:26px;font-weight:900;line-height:46px;
+  box-shadow:0 0 0 3px rgba(166,58,44,.22);transform:rotate(-6deg);
+}
+.start-sub{margin:14px 0 6px;font-size:15px;letter-spacing:.42em;color:var(--ink-soft);font-weight:600}
+.start-legend{
+  max-width:520px;margin:22px auto 26px;font-size:15px;line-height:2.1;color:var(--ink-soft);
+  letter-spacing:.05em;text-align:justify;
+}
+.start-legend b{color:var(--cinnabar)}
+.start-actions{display:flex;justify-content:center;gap:16px;flex-wrap:wrap}
+
+/* 卷轴开启动画容器 */
+.roll-reveal{position:relative;overflow:hidden}
+.roll-reveal .mask{position:relative;z-index:2}
+.roll-pane{position:absolute;top:0;bottom:0;width:50%;z-index:1;background:linear-gradient(90deg,#6b5138,#4a3626 60%,#3c2b1e);transition:transform 1s cubic-bezier(.7,0,.3,1)}
+.roll-pane.l{left:0;transform:translateX(0)}
+.roll-pane.r{right:0;transform:translateX(0)}
+.roll-reveal.open .roll-pane.l{transform:translateX(-102%)}
+.roll-reveal.open .roll-pane.r{transform:translateX(102%)}
+
+/* ==================== 通关 ==================== */
+.end-wrap{text-align:center;padding:8px 4px}
+.end-scroll{
+  max-width:620px;margin:0 auto;background:repeating-linear-gradient(0deg, rgba(166,58,44,.02) 0 1px, transparent 1px 3px), var(--paper);
+  border:1px solid rgba(38,34,27,.3);padding:34px 26px 30px;position:relative;
+  box-shadow:0 10px 30px rgba(38,34,27,.28);
+}
+.end-scroll::before,.end-scroll::after{content:"";position:absolute;left:-6px;right:-6px;height:12px;background:linear-gradient(#6b5138,#3c2b1e);border-radius:6px}
+.end-scroll::before{top:-6px}
+.end-scroll::after{bottom:-6px}
+.end-title{font-size:30px;font-weight:900;letter-spacing:.3em;color:var(--ink);margin:0 0 16px}
+.end-poem{font-size:16px;line-height:2.3;letter-spacing:.08em;color:var(--ink-soft);margin:0 auto 8px;max-width:440px}
+.end-poem .hl{color:var(--cinnabar);font-weight:700}
+.end-stat{margin:20px auto 6px;display:flex;justify-content:center;gap:26px;flex-wrap:wrap;font-size:14px;color:var(--ink-soft)}
+.end-stat b{color:var(--ink);font-size:20px;font-weight:900;margin-left:4px}
+.end-actions{margin-top:26px;display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+
+/* ==================== 响应式 ==================== */
+@media (max-width:720px){
+  .scroll-inner{padding:26px 16px 22px;min-height:0}
+  .topbar{padding:14px 14px 8px}
+  .brand{font-size:13.5px}
+  .progress{font-size:13px}
+  .sound-btn{width:44px;height:44px}
+  .trap-name{font-size:27px}
+  .trap-quote{font-size:13.5px}
+  .hintbar{font-size:13.5px;padding:10px 14px;min-height:52px}
+  .btn{font-size:15px;padding:11px 24px 11px 28px}
+  .puzzle{min-height:150px}
+  .start-legend{font-size:14px}
+  .end-title{font-size:24px}
+  .end-poem{font-size:15px}
+}
+@media (max-width:420px){
+  .trap-quote{font-size:12px}
+  .progress .label{display:none}
+}
+
+/* ==================== 观匾弹层 ==================== */
+.plaque-zoom{
+  position:fixed;inset:0;z-index:90;background:rgba(20,16,10,.74);
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .3s;
+}
+.plaque-zoom.show{opacity:1;pointer-events:auto}
+.pz-card{
+  background:var(--paper);border:1px solid rgba(38,34,27,.4);border-radius:8px;
+  padding:26px 38px 26px;text-align:center;max-width:520px;width:88vw;
+  box-shadow:0 24px 70px rgba(0,0,0,.55);animation:viewIn .35s ease both;
+}
+.pz-title{font-size:13px;letter-spacing:.3em;color:var(--cinnabar);font-weight:700;margin-bottom:14px}
+.pz-plaque{
+  background:linear-gradient(180deg,#8a6a3f,#5d4530);color:#F2EAD8;
+  font-size:clamp(34px, 8vw, 46px);font-weight:900;letter-spacing:.22em;
+  padding:18px 8px;border-radius:6px;border:2px solid #26221B;font-family:var(--serif);
+}
+.pz-note{margin:18px 0 20px;font-size:15px;line-height:2.1;color:var(--ink-soft)}
+@media (max-width:720px){ .pz-card{padding:22px 20px} }
+
+/* ==================== 减少动效 ==================== */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001s !important;transition-duration:.001s !important}
+  .roll-pane{display:none}
+}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<div class="ink-dot d1" aria-hidden="true"></div>
+<div class="ink-dot d2" aria-hidden="true"></div>
+<div class="ink-dot d3" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="brand"><span class="seal-mini">疏</span>万机阁 · 机关密室</div>
+  <div class="progress">
+    <span class="label">破关</span>
+    <span class="dots" id="trapDots" aria-hidden="true">
+      <i class="on" data-t="1"></i><i data-t="2"></i><i data-t="3"></i><i data-t="4"></i><i data-t="5"></i>
+    </span>
+    <span id="trapNo">第一重</span>
+  </div>
+  <button class="sound-btn" id="soundBtn" role="switch" aria-checked="true" aria-label="音效开关">声</button>
+</header>
+
+<main class="stage">
+  <div class="scroll">
+    <span class="grip l" aria-hidden="true"></span>
+    <span class="grip r" aria-hidden="true"></span>
+    <div class="scroll-inner" id="scrollInner">
+
+      <!-- ===== 开场 ===== -->
+      <section class="view" data-view="start" id="view-start">
+        <div class="roll-reveal" id="rollReveal">
+          <div class="roll-pane l" aria-hidden="true"></div>
+          <div class="roll-pane r" aria-hidden="true"></div>
+          <div class="mask start-hero">
+            <div class="start-seal">疏</div>
+            <h1 class="start-title">百密一疏</h1>
+            <p class="start-sub">万 机 阁 · 机 关 密 室</p>
+          </div>
+        </div>
+        <p class="start-legend">
+          机关大师墨虚子，以「百密无疏」自诩，穷一生之功营造<b>万机阁</b>，
+          九重机关环环相扣，自谓无人能破。你误入阁中，阁门已闭，机关渐启。
+          要逃出生天，唯有找出每一重机关里，那一处——<b>疏</b>。
+        </p>
+        <div class="start-actions">
+          <button class="btn" id="startBtn">入阁</button>
+        </div>
+      </section>
+
+      <!-- ===== 第一重 · 卦门 ===== -->
+      <section class="view" data-view="p1" id="view-p1">
+        <div class="trap-head">
+          <span class="trap-no">第一重</span>
+          <h2 class="trap-name">卦门</h2>
+          <p class="trap-quote">八卦成列，名实相副。<b>名实不符者，疏也。</b></p>
+        </div>
+        <div class="puzzle" id="puzzle-p1"></div>
+        <div class="actions"><button class="btn" id="submit-p1" disabled>以此疏破门</button></div>
+        <div class="clue-wrap">
+          <button class="clue-btn" id="clue-p1" aria-expanded="false">展卦象谱</button>
+          <div class="clue-panel" id="cluePanel-p1">
+            <div class="clue-title">卦象谱 · 先天八卦</div>
+            <div id="baguaChart"></div>
+            <p style="margin:10px 0 0;font-size:13px">卦由三爻叠成：阳爻一长横，阴爻两短横。自下而上读。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 第二重 · 印序 ===== -->
+      <section class="view" data-view="p2" id="view-p2">
+        <div class="trap-head">
+          <span class="trap-no">第二重</span>
+          <h2 class="trap-name">印序</h2>
+          <p class="trap-quote">九印列序，循浓而淡。<b>失其序者，疏也。</b></p>
+        </div>
+        <div class="puzzle" id="puzzle-p2"></div>
+        <div class="actions"><button class="btn" id="submit-p2" disabled>以此疏破门</button></div>
+      </section>
+
+      <!-- ===== 第三重 · 五行机 ===== -->
+      <section class="view" data-view="p3" id="view-p3">
+        <div class="trap-head">
+          <span class="trap-no">第三重</span>
+          <h2 class="trap-name">五行机</h2>
+          <p class="trap-quote">五行相生，环环相扣。<b>扣之有缺，先正其缺，再循其序。</b></p>
+        </div>
+        <div class="puzzle" id="puzzle-p3"></div>
+        <div class="actions"><button class="btn" id="submit-p3" disabled>机已正，依序踏五墩</button></div>
+      </section>
+
+      <!-- ===== 第四重 · 烛影 ===== -->
+      <section class="view" data-view="p4" id="view-p4">
+        <div class="trap-head">
+          <span class="trap-no">第四重</span>
+          <h2 class="trap-name">烛影</h2>
+          <p class="trap-quote">烛影摇红，物形相照。<b>影失真者，其烛非也。</b></p>
+        </div>
+        <div class="puzzle" id="puzzle-p4"></div>
+        <div class="actions"><button class="btn" id="submit-p4" disabled>以此疏破门</button></div>
+      </section>
+
+      <!-- ===== 第五重 · 机簧 ===== -->
+      <section class="view" data-view="p5" id="view-p5">
+        <div class="trap-head">
+          <span class="trap-no">第五重</span>
+          <h2 class="trap-name">机簧</h2>
+          <p class="trap-quote">匾额题字，点画为凭。<b>点画有缺，缺处即钥。</b></p>
+        </div>
+        <div class="puzzle" id="puzzle-p5"></div>
+        <div class="actions"><button class="btn" id="submit-p5" disabled>转动机簧</button></div>
+      </section>
+
+      <!-- ===== 通关 ===== -->
+      <section class="view" data-view="end" id="view-end">
+        <div class="end-wrap">
+          <div class="end-scroll">
+            <h2 class="end-title">出阁</h2>
+            <p class="end-poem">
+              墨虚子题：<br>
+              「百密一疏，疏非疏漏，乃<b class="hl">留白</b>也。<br>
+              九重机关，留此一线，待有缘人。」
+            </p>
+            <div class="end-stat">
+              <span>破关<b id="statTraps">0</b>重</span>
+              <span>试错<b id="statTries">0</b>次</span>
+            </div>
+            <div class="end-actions">
+              <button class="btn" id="replayBtn">再入万机阁</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</main>
+
+<footer class="hintbar" id="hintbar">
+  <span class="hint-mark">题跋</span>
+  <span class="hint-text" id="hintText">……</span>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="seal-burst" id="sealBurst" aria-hidden="true">破</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ==================== 状态 ==================== */
+var G = {
+  sound: (localStorage.getItem('bmyx_sound') !== 'off'),
+  audio: null,
+  trap: 0,                    /* 0 开场 / 1-5 机关 */
+  solved: [false,false,false,false,false],
+  tries: [0,0,0,0,0],
+  sel: {},                    /* 各关当前选中 */
+  fixed: false,               /* p3 断线已修复 */
+  seenPlaque: false,          /* p5 已观匾 */
+  seq: []                     /* p3 已踏序列 */
+};
+
+function $(id){ return document.getElementById(id); }
+function els(sel){ return Array.prototype.slice.call(document.querySelectorAll(sel)); }
+
+/* ==================== 音效（原生 Web Audio 合成） ==================== */
+function ensureAudio(){
+  if(G.audio) return;
+  try{
+    var AC = window.AudioContext || window.webkitAudioContext;
+    G.audio = new AC();
+  }catch(e){ G.audio = null; }
+}
+function tone(freq, dur, type, vol, slideTo, delay){
+  if(!G.audio || !G.sound) return;
+  var t0 = G.audio.currentTime + (delay || 0);
+  var o = G.audio.createOscillator();
+  var g = G.audio.createGain();
+  o.type = type || 'sine';
+  o.frequency.setValueAtTime(freq, t0);
+  if(slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(40,slideTo), t0 + dur);
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(vol || 0.25, t0 + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g); g.connect(G.audio.destination);
+  o.start(t0); o.stop(t0 + dur + 0.06);
+}
+function sfx(name){
+  if(!G.sound) return;
+  switch(name){
+    case 'click':  tone(720, 0.05, 'square', 0.10); break;
+    case 'select': tone(540, 0.07, 'triangle', 0.16); break;
+    case 'repair': tone(660, 0.09, 'sine', 0.2); tone(990, 0.14, 'sine', 0.14, null, 0.07); break;
+    case 'ok':
+      tone(784, 0.7, 'sine', 0.26);
+      tone(1175, 0.8, 'sine', 0.16, null, 0.03);
+      tone(1568, 0.9, 'sine', 0.10, null, 0.06);
+      break;
+    case 'fail': tone(150, 0.26, 'triangle', 0.22, 96); break;
+    case 'door': tone(220, 0.5, 'sine', 0.22, 440); tone(330, 0.8, 'sine', 0.14, null, 0.15); break;
+  }
+}
+
+/* ==================== UI 工具 ==================== */
+function toast(msg, type){
+  var t = $('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (type ? ' ' + type : '');
+  clearTimeout(t._h);
+  t._h = setTimeout(function(){ t.className = 'toast'; }, 2200);
+}
+function shake(){
+  var s = document.querySelector('.scroll');
+  s.classList.remove('shake');
+  void s.offsetWidth;
+  s.classList.add('shake');
+  setTimeout(function(){ s.classList.remove('shake'); }, 450);
+}
+function sealBurst(){
+  var s = $('sealBurst');
+  s.classList.remove('show');
+  void s.offsetWidth;
+  s.classList.add('show');
+  setTimeout(function(){ s.classList.remove('show'); }, 950);
+}
+function hint(text){
+  $('hintText').textContent = text;
+}
+
+/* ==================== 视图路由 ==================== */
+var HINTS = {
+  'start': '传闻：墨虚子的万机阁，九重机关，从未有人破过。今日，你来试。',
+  'p1': '八卦成列，名实相副。展卦象谱细细比对，寻出那一位名实不符之卦，点之，再破门。',
+  'p2': '九印自左上而右下，墨色当由浓转淡。哪一方，失了它的序？点之，再破门。',
+  'p3': '先观环上之线：相生相连，唯有一处错连。点其错线以正之，再依相生之序，依次踏亮五墩。',
+  'p4': '烛前有物，墙上有影。影不类其物者，其烛伪也。点之，再破门。',
+  'p5': '匾额题字，点画为凭。先观匾寻缺，再以缺处开锁。'
+};
+function go(name){ location.hash = name; }
+function route(){
+  var h = (location.hash || '#start').replace('#','');
+  var v = $('view-' + h);
+  if(!v){ h = 'start'; v = $('view-start'); }
+  els('.view').forEach(function(x){ x.classList.remove('active'); });
+  v.classList.add('active');
+  G.trap = ({'start':0,'p1':1,'p2':2,'p3':3,'p4':4,'p5':5,'end':6})[h] || 0;
+
+  var names = ['','第一重','第二重','第三重','第四重','第五重','终章'];
+  $('trapNo').textContent = names[G.trap];
+  var dots = els('#trapDots i');
+  for(var i=0;i<5;i++) dots[i].classList.toggle('on', G.solved[i]);
+
+  if(G.trap >= 1 && G.trap <= 5){
+    ({1:renderP1, 2:renderP2, 3:renderP3, 4:renderP4, 5:renderP5})[G.trap]();
+  }
+  if(h === 'start'){
+    var rr = $('rollReveal');
+    rr.classList.remove('open');
+    setTimeout(function(){ rr.classList.add('open'); }, 60);
+    hint(HINTS.start);
+  } else if(h === 'end'){
+    $('statTraps').textContent = G.solved.filter(Boolean).length;
+    $('statTries').textContent = G.tries.reduce(function(a,b){return a+b},0);
+    hint('墨虚子的机关，今日终于为人所破。');
+  } else {
+    hint(HINTS[h]);
+  }
+  window.scrollTo({top:0, behavior:'auto'});
+}
+
+/* ==================== 八卦（先天序） ==================== */
+/* yao 自下而上：1 阳 0 阴 */
+var BAGUA = [
+  {name:'乾', yao:[1,1,1]},
+  {name:'兑', yao:[1,1,0]},
+  {name:'离', yao:[1,0,1]},
+  {name:'震', yao:[0,0,1]},
+  {name:'巽', yao:[0,1,1]},
+  {name:'坎', yao:[0,1,0]},
+  {name:'艮', yao:[1,0,0]},
+  {name:'坤', yao:[0,0,0]}
+];
+var P1_BROKEN = 4; /* 巽位卦象被画成兑 */
+function trigram(yao, x, y, w, h){
+  var s = '';
+  var barW = w, gap = h * 0.22;
+  for(var i=0;i<3;i++){
+    var yy = y + h - (i+1)*gap;
+    if(yao[i] === 1){
+      s += '<rect x="'+(x)+'" y="'+(yy-4)+'" width="'+barW+'" height="8" rx="3"/>';
+    } else {
+      var hw = barW*0.42;
+      s += '<rect x="'+x+'" y="'+(yy-4)+'" width="'+hw+'" height="8" rx="3"/>';
+      s += '<rect x="'+(x+barW-hw)+'" y="'+(yy-4)+'" width="'+hw+'" height="8" rx="3"/>';
+    }
+  }
+  return s;
+}
+function baguaSVG(opts){
+  var w = opts.w || 680, per = w/8, h = 150;
+  var s = '<svg viewBox="0 0 '+w+' '+(h+44)+'" role="group" aria-label="八卦卦门">';
+  for(var i=0;i<8;i++){
+    var cx = per*i + per/2;
+    var broken = (opts.broken === i);
+    var yao = broken ? BAGUA[1].yao : BAGUA[i].yao;
+    s += '<g class="'+(opts.sel===i?'selected':'')+(opts.solved?' locked':'')+'" id="bg-'+i+'" '+
+         'tabindex="0" role="button" aria-label="'+BAGUA[i].name+'卦" data-id="'+i+'" '+
+         'transform="translate('+(cx-30)+',0)">';
+    s += '<rect class="plate" x="'+(30-34)+'" y="-6" width="68" height="'+(h+16)+'" rx="6" fill="rgba(242,234,216,0)" stroke="rgba(38,34,27,0)" stroke-width="1.5"/>';
+    s += trigram(yao, 6, 2, 48, h);
+    s += '<text class="t-label g-ink" x="30" y="'+(h+22)+'" font-size="22" font-weight="700">'+BAGUA[i].name+'</text>';
+    if(broken && !opts.solved){
+      s += '<circle class="ring" cx="30" cy="'+(h/2)+'" r="66" fill="none" stroke="rgba(166,58,44,0)" stroke-width="2"/>';
+    }
+    s += '</g>';
+  }
+  s += '</svg>';
+  return s;
+}
+function renderP1(){
+  var box = $('puzzle-p1');
+  box.innerHTML = baguaSVG({sel: G.sel.p1, broken: P1_BROKEN, solved: G.solved[0]});
+  $('submit-p1').disabled = !(G.sel.p1 >= 0);
+  $('clue-p1').setAttribute('aria-expanded', $('cluePanel-p1').classList.contains('open'));
+}
+function renderBaguaChart(){
+  var c = $('baguaChart');
+  if(c.innerHTML) return;
+  var s = '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px 6px;text-align:center">';
+  for(var i=0;i<8;i++){
+    s += '<div><div style="height:54px;display:flex;justify-content:center">';
+    s += '<svg viewBox="0 0 48 54" width="34" height="38" style="display:block">'+trigram(BAGUA[i].yao, 4, 2, 40, 50)+'</svg>';
+    s += '</div><div style="font-weight:700;margin-top:4px">'+BAGUA[i].name+'</div></div>';
+  }
+  s += '</div>';
+  c.innerHTML = s;
+}
+
+/* ==================== 第二重 · 印序 ==================== */
+var SEAL_GLYPHS = ['山','水','日','月','云','鹤','竹','松','龟'];
+var P2_LEVELS = [1,2,3,4,9,6,7,8,9];  /* 第 5 位（正中）墨色被换成最淡 */
+var P2_BROKEN = 4;
+function sealColor(level){
+  var t = (level-1)/8;  /* 0 深 → 1 淡 */
+  var from = [31,28,22], to = [201,192,173];
+  var c = from.map(function(v,i){ return Math.round(v + (to[i]-v)*t); });
+  return 'rgb('+c[0]+','+c[1]+','+c[2]+')';
+}
+function sealMotes(level, seed){
+  /* 墨渍点：墨色越深点越多；确定性伪随机 */
+  var n = 12 - level;
+  var s = '';
+  for(var i=0;i<n;i++){
+    var x = ((seed*37 + i*53) % 100) / 100;
+    var y = ((seed*71 + i*29) % 100) / 100;
+    s += '<circle cx="'+(14+x*72)+'" cy="'+(14+y*72)+'" r="1.6" fill="rgba(38,34,27,0.35)"/>';
+  }
+  return s;
+}
+function sealSVG(idx){
+  var level = P2_LEVELS[idx];
+  var color = sealColor(level);
+  var size = 92;
+  var s = '<svg viewBox="0 0 '+size+' '+size+'" width="'+(size*0.92)+'" height="'+(size*0.92)+'">';
+  s += '<g class="'+(G.sel.p2===idx?'selected':'')+'" id="seal-'+idx+'" tabindex="0" role="button" '+
+       'aria-label="第'+(idx+1)+'方印" data-id="'+idx+'">';
+  s += '<rect class="plate" x="3" y="3" width="86" height="86" rx="8" fill="rgba(242,234,216,0.85)" stroke="'+color+'" stroke-width="4"/>';
+  s += '<rect class="ring" x="12" y="12" width="68" height="68" rx="5" fill="none" stroke="rgba(166,58,44,0)" stroke-width="2.5"/>';
+  s += '<text class="t-label" x="46" y="57" font-size="40" font-weight="700" fill="'+color+'">'+SEAL_GLYPHS[idx]+'</text>';
+  s += sealMotes(level, idx+1);
+  s += '</g></svg>';
+  return s;
+}
+function renderP2(){
+  var box = $('puzzle-p2');
+  var s = '<div style="display:grid;grid-template-columns:repeat(3,auto);gap:16px;padding:6px">';
+  for(var i=0;i<9;i++) s += sealSVG(i);
+  s += '</div>';
+  box.innerHTML = s;
+  $('submit-p2').disabled = !(G.sel.p2 >= 0);
+}
+
+/* ==================== 谜题事件（委托） ==================== */
+document.addEventListener('click', function(e){
+  var g = e.target.closest ? e.target.closest('[data-id]') : null;
+  if(!g) return;
+  var id = g.getAttribute('data-id');
+  var pid = g.id || '';
+  if(pid.indexOf('bg-') === 0 && G.trap === 1){
+    if(G.solved[0]) return;
+    sfx('select');
+    G.sel.p1 = parseInt(id,10);
+    renderP1();
+  } else if(pid.indexOf('seal-') === 0 && G.trap === 2){
+    if(G.solved[1]) return;
+    sfx('select');
+    G.sel.p2 = parseInt(id,10);
+    renderP2();
+  } else if(pid.indexOf('wline-') === 0 && G.trap === 3){
+    onLineClick(parseInt(id,10));
+  } else if(pid.indexOf('wstone-') === 0 && G.trap === 3){
+    onStoneClick(parseInt(id,10));
+  } else if(pid.indexOf('candle-') === 0 && G.trap === 4){
+    if(G.solved[3]) return;
+    sfx('select');
+    G.sel.p4 = parseInt(id,10);
+    renderP4();
+  } else if(pid.indexOf('jlock-') === 0 && G.trap === 5){
+    onLockClick(parseInt(id,10));
+  }
+});
+document.addEventListener('keydown', function(e){
+  if((e.key === 'Enter' || e.key === ' ') && e.target && e.target.getAttribute && e.target.getAttribute('role') === 'button'){
+    e.preventDefault();
+    e.target.click();
+  }
+});
+
+/* ==================== 提交与过关 ==================== */
+function pass(t){
+  G.solved[t-1] = true;
+  sfx('ok');
+  sealBurst();
+  setTimeout(function(){ sfx('door'); }, 350);
+  var next = ['p2','p3','p4','p5','end'][t-1];
+  setTimeout(function(){ go(next); }, 1300);
+}
+function fail(t){
+  G.tries[t-1]++;
+  G.sel['p'+t] = undefined;
+  sfx('fail');
+  shake();
+}
+$('submit-p1').addEventListener('click', function(){
+  if(G.sel.p1 === P1_BROKEN){ toast('卦象错位之处已定——名巽而象兑，破！','ok'); pass(1); }
+  else if(G.sel.p1 >= 0){ toast('此卦名实相符，非疏也。','err'); fail(1); renderP1(); }
+});
+$('submit-p2').addEventListener('click', function(){
+  if(G.sel.p2 === P2_BROKEN){ toast('正中一印，墨色骤淡，失序之疏！','ok'); pass(2); }
+  else if(G.sel.p2 >= 0){ toast('此印循序如常，非疏也。','err'); fail(2); renderP2(); }
+});
+
+/* ==================== 第三重 · 五行机 ==================== */
+var WX_NAMES = ['木','火','土','金','水'];
+var WX_ANGLES = [-90,-18,54,126,198];
+var WX_CX = 320, WX_CY = 250, WX_R = 145;
+function wxPos(i){
+  var a = WX_ANGLES[i]*Math.PI/180;
+  return [WX_CX + WX_R*Math.cos(a), WX_CY + WX_R*Math.sin(a)];
+}
+function arcPath(rm, a1, a2){
+  var p1 = [WX_CX + rm*Math.cos(a1*Math.PI/180), WX_CY + rm*Math.sin(a1*Math.PI/180)];
+  var p2 = [WX_CX + rm*Math.cos(a2*Math.PI/180), WX_CY + rm*Math.sin(a2*Math.PI/180)];
+  return 'M'+p1[0].toFixed(1)+' '+p1[1].toFixed(1)+' A'+rm+' '+rm+' 0 0 1 '+p2[0].toFixed(1)+' '+p2[1].toFixed(1);
+}
+function arrowAt(x2, y2, a2, color){
+  var ang = (a2+90)*Math.PI/180;
+  var s = 11;
+  var vx = Math.cos(ang), vy = Math.sin(ang);
+  var px = -vy, py = vx;
+  var tx = x2 + vx*s, ty = y2 + vy*s;
+  var b1x = x2 - vx*s*0.7 + px*s*0.6, b1y = y2 - vy*s*0.7 + py*s*0.6;
+  var b2x = x2 - vx*s*0.7 - px*s*0.6, b2y = y2 - vy*s*0.7 - py*s*0.6;
+  return '<path d="M'+tx.toFixed(1)+' '+ty.toFixed(1)+' L'+b1x.toFixed(1)+' '+b1y.toFixed(1)+' L'+b2x.toFixed(1)+' '+b2y.toFixed(1)+' Z" fill="'+color+'"/>';
+}
+function renderP3(){
+  var box = $('puzzle-p3');
+  var s = '<svg viewBox="0 0 640 500" role="group" aria-label="五行机关">';
+  s += '<circle cx="'+WX_CX+'" cy="'+WX_CY+'" r="'+(WX_R+58)+'" fill="none" stroke="rgba(38,34,27,.18)" stroke-width="2" stroke-dasharray="4 7"/>';
+  s += '<circle cx="'+WX_CX+'" cy="'+WX_CY+'" r="80" fill="rgba(242,234,216,.55)" stroke="rgba(38,34,27,.3)" stroke-width="2"/>';
+  s += '<text class="t-label g-ink" x="'+WX_CX+'" y="'+(WX_CY-4)+'" font-size="22" font-weight="700">五行相生</text>';
+  s += '<text class="t-label g-ink-soft" x="'+WX_CX+'" y="'+(WX_CY+24)+'" font-size="14" letter-spacing="2">木火土金水</text>';
+  for(var i=0;i<5;i++){
+    if(i===1 && !G.fixed) continue;
+    var a1 = WX_ANGLES[i]+20, a2 = WX_ANGLES[(i+1)%5]-20;
+    var rm = 143;
+    var col = (i===1 && G.fixed) ? '#B9862F' : 'rgba(38,34,27,.55)';
+    var lw = (i===1 && G.fixed) ? 4 : 3;
+    var d = arcPath(rm, a1, a2);
+    var x2 = WX_CX + rm*Math.cos(a2*Math.PI/180);
+    var y2 = WX_CY + rm*Math.sin(a2*Math.PI/180);
+    s += '<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="'+lw+'" stroke-linecap="round"/>';
+    s += arrowAt(x2, y2, a2, col);
+  }
+  if(!G.fixed){
+    var e1 = WX_ANGLES[1]+26, e2 = WX_ANGLES[3]-26, erm = 168;
+    var ed = arcPath(erm, e1, e2);
+    var ex2 = WX_CX + erm*Math.cos(e2*Math.PI/180);
+    var ey2 = WX_CY + erm*Math.sin(e2*Math.PI/180);
+    var gapD = arcPath(erm, WX_ANGLES[1]+20, WX_ANGLES[2]-20);
+    s += '<path d="'+gapD+'" fill="none" stroke="rgba(166,58,44,.4)" stroke-width="2" stroke-dasharray="2 9"/>';
+    s += '<g id="wline-1" tabindex="0" role="button" aria-label="错连之线" data-id="1">';
+    s += '<path d="'+ed+'" fill="none" stroke="#A63A2C" stroke-width="4" stroke-linecap="round" stroke-dasharray="9 7"/>';
+    s += arrowAt(ex2, ey2, e2, '#A63A2C');
+    s += '<path d="'+ed+'" fill="none" stroke="rgba(255,255,255,0)" stroke-width="24" style="cursor:pointer"/>';
+    s += '</g>';
+  }
+  for(var k=0;k<5;k++){
+    var p = wxPos(k), lit = G.seq.indexOf(k) >= 0;
+    s += '<g class="g-idle" id="wstone-'+k+'" tabindex="0" role="button" aria-label="'+WX_NAMES[k]+'墩" data-id="'+k+'">';
+    s += '<circle class="plate" cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="36" fill="'+(lit?'#4a3626':'#6b5138')+'" stroke="#26221B" stroke-width="2.5"/>';
+    s += '<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="26" fill="'+(lit?'#9a764a':'#7d6042')+'"/>';
+    s += '<text class="t-label" x="'+p[0].toFixed(1)+'" y="'+(p[1].toFixed(1)+2)+'" font-size="26" font-weight="700" fill="#F2EAD8">'+WX_NAMES[k]+'</text>';
+    if(lit) s += '<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="44" fill="none" stroke="#A63A2C" stroke-width="3.5"/>';
+    s += '</g>';
+  }
+  s += '</svg>';
+  box.innerHTML = s;
+  $('submit-p3').disabled = !G.fixed;
+}
+function onLineClick(id){
+  if(G.fixed || G.solved[2]) return;
+  if(id === 1){
+    G.fixed = true;
+    sfx('repair');
+    toast('错连之线已正，火土复连。依相生之序踏五墩。','ok');
+    renderP3();
+  } else {
+    sfx('fail');
+    toast('此线相连如常，非缺也。');
+  }
+}
+function onStoneClick(id){
+  if(G.solved[2]) return;
+  if(!G.fixed){ toast('环尚有缺，先正其线。'); return; }
+  var seq = G.seq;
+  if(seq.length === 0){
+    seq.push(id); sfx('click'); renderP3();
+  } else {
+    var last = seq[seq.length-1];
+    if(id === (last+1)%5){
+      seq.push(id); sfx('click'); renderP3();
+      if(seq.length === 5){
+        setTimeout(function(){ toast('五行环成，机关尽启！','ok'); pass(3); }, 480);
+      }
+    } else {
+      sfx('fail'); shake();
+      toast('此墩与前者不相生，序列重置。','err');
+      G.seq = [];
+      renderP3();
+    }
+  }
+}
+$('submit-p3').addEventListener('click', function(){
+  G.seq = [];
+  renderP3();
+  toast('序列已重置。');
+});
+
+/* ==================== 第四重 · 烛影 ==================== */
+var CANDLES = [
+  {name:'shan', label:'一'},
+  {name:'he',   label:'二'},
+  {name:'song', label:'三'},
+  {name:'ta',   label:'四'}
+];
+var P4_BROKEN = 1;
+var SHAPES = {
+  shan:'M-55,45 L-20,-10 L-2,14 L14,0 L55,45 Z',
+  song:'M0,-48 L28,8 L15,8 L36,48 L-36,48 L-15,8 L-28,8 Z M-5,48 L5,48 L5,60 L-5,60 Z',
+  ta:'M0,-48 L15,-30 L11,-26 L15,-22 L11,-16 L19,-6 L17,2 L23,16 L12,16 L10,28 L13,60 L-13,60 L-10,28 L-12,16 L-23,16 L-17,2 L-19,-6 L-11,-16 L-15,-22 L-11,-26 L-15,-30 Z',
+  he:'M-34,20 C-48,14 -62,6 -74,-4 C-56,0 -42,10 -30,16 C-38,20 -48,22 -58,22 C-48,22 -40,20 -34,16 C-22,28 -6,36 14,36 C4,28 0,18 0,8 C10,8 18,12 24,20 C20,8 10,-2 -2,-2 C-6,-10 -10,-18 -16,-24 C-14,-16 -10,-8 -6,0 Z'
+};
+function candleSVG(idx){
+  var it = CANDLES[idx];
+  var projShape = (idx === P4_BROKEN) ? 'song' : it.name;
+  var x = idx*180;
+  var s = '<g class="'+(G.sel.p4===idx?'selected':'')+'" id="candle-'+idx+'" tabindex="0" role="button" aria-label="第'+it.label+'座烛台" data-id="'+idx+'">';
+  s += '<rect x="'+(x+6)+'" y="12" width="106" height="152" rx="4" fill="rgba(38,34,27,.05)" stroke="rgba(38,34,27,.16)" stroke-width="1.5"/>';
+  s += '<g transform="translate('+(x+59)+',160) scale(1.85)">';
+  s += '<path d="'+SHAPES[projShape]+'" fill="#6f6655" opacity=".8"/>';
+  s += '</g>';
+  var cx = x+126;
+  s += '<rect x="'+(cx-12)+'" y="146" width="24" height="16" rx="2" fill="#6b5138" stroke="#26221B" stroke-width="1.5"/>';
+  s += '<rect x="'+(cx-5)+'" y="88" width="10" height="58" rx="2" fill="#E8DCC0" stroke="#26221B" stroke-width="1.2"/>';
+  s += '<path d="M'+cx+',76 C'+(cx+6)+',84 '+(cx+6)+',90 '+cx+',94 C'+(cx-6)+',90 '+(cx-6)+',84 '+cx+',76 Z" fill="#C9562F"/>';
+  s += '<ellipse cx="'+cx+'" cy="80" rx="2.4" ry="3" fill="#F2C14E"/>';
+  s += '<g transform="translate('+(cx+34)+',162) scale(0.5)">';
+  s += '<path d="'+SHAPES[it.name]+'" fill="#26221B"/>';
+  s += '</g>';
+  s += '<text class="t-label g-ink-soft" x="'+(x+90)+'" y="188" font-size="15" letter-spacing="2">'+it.label+'</text>';
+  s += '</g>';
+  return s;
+}
+function renderP4(){
+  var box = $('puzzle-p4');
+  var s = '<svg viewBox="0 0 720 200" role="group" aria-label="烛影机关">';
+  for(var i=0;i<4;i++) s += candleSVG(i);
+  s += '</svg>';
+  box.innerHTML = s;
+  $('submit-p4').disabled = !(G.sel.p4 >= 0);
+}
+$('submit-p4').addEventListener('click', function(){
+  if(G.sel.p4 === P4_BROKEN){ toast('第二烛影失其形——烛前是鹤，影却为松！','ok'); pass(4); }
+  else if(G.sel.p4 >= 0){ toast('此烛影形相照，非疏也。','err'); fail(4); renderP4(); }
+});
+
+/* ==================== 第五重 · 机簧锁 ==================== */
+function renderP5(){
+  var box = $('puzzle-p5');
+  var s = '<svg viewBox="0 0 600 480" role="group" aria-label="机簧锁">';
+  s += '<defs><linearGradient id="plq" x1="0" y1="0" x2="0" y2="1">';
+  s += '<stop offset="0" stop-color="#8a6a3f"/><stop offset="1" stop-color="#5d4530"/></linearGradient></defs>';
+  s += '<g id="plaque" tabindex="0" role="button" aria-label="观匾" data-id="plaque" class="g-idle">';
+  s += '<rect x="20" y="6" width="560" height="110" rx="6" fill="url(#plq)" stroke="#26221B" stroke-width="3"/>';
+  s += '<rect x="20" y="6" width="560" height="110" rx="6" fill="none" stroke="rgba(242,234,216,.35)" stroke-width="1.5"/>';
+  var chars = ['百','密','无','疏'];
+  for(var c=0;c<4;c++){
+    var cx = 90 + c*140;
+    s += '<text class="t-label" x="'+cx+'" y="62" font-size="58" font-weight="900" fill="#F2EAD8" letter-spacing="10">'+chars[c]+'</text>';
+    if(c===1){
+      s += '<path d="M'+(cx-8)+',94 a8,8 0 0 1 16,0 Z" fill="#F2EAD8"/>';
+    } else {
+      s += '<circle cx="'+cx+'" cy="94" r="7" fill="#F2EAD8"/>';
+    }
+  }
+  s += '<text class="t-label" x="300" y="130" font-size="12" fill="rgba(242,234,216,.55)" letter-spacing="4">— 点此观匾 —</text>';
+  s += '</g>';
+  var ox = 150, oy = 190, cell = 92, gap = 14;
+  for(var r=0;r<3;r++){
+    for(var col=0;col<3;col++){
+      var k = r*3+col;
+      var gx = ox + col*(cell+gap), gy = oy + r*(cell+gap);
+      var empty = (k===4);
+      s += '<g id="jlock-'+k+'" tabindex="0" role="button" aria-label="'+(empty?'空位锁格':'机件锁格')+'" data-id="'+k+'" class="g-idle">';
+      s += '<rect x="'+gx+'" y="'+gy+'" width="'+cell+'" height="'+cell+'" rx="8" fill="'+(empty?'#3d3126':'#6b5138')+'" stroke="#26221B" stroke-width="2.5"/>';
+      if(empty){
+        s += '<rect x="'+(gx+12)+'" y="'+(gy+12)+'" width="'+(cell-24)+'" height="'+(cell-24)+'" rx="6" fill="rgba(20,16,10,.5)"/>';
+        s += '<text class="t-label" x="'+(gx+cell/2)+'" y="'+(gy+cell/2+4)+'" font-size="16" fill="rgba(242,234,216,.4)" letter-spacing="3">虚位</text>';
+        if(G.solved[4]){
+          s += '<g transform="translate('+(gx+cell/2)+','+(gy+cell/2)+')">';
+          s += '<circle r="27" fill="#B9862F" stroke="#26221B" stroke-width="2"/><circle r="12" fill="#3d3126"/><circle r="4" fill="#F2EAD8"/>';
+          s += '</g>';
+        }
+      } else {
+        var mx = gx+cell/2, my = gy+cell/2;
+        s += '<circle cx="'+mx+'" cy="'+my+'" r="30" fill="none" stroke="#8a6a3f" stroke-width="6"/>';
+        s += '<circle cx="'+mx+'" cy="'+my+'" r="17" fill="none" stroke="#4a3626" stroke-width="4"/>';
+        s += '<path d="M'+(mx-6)+','+(my-6)+' L'+(mx+6)+','+(my+6)+' M'+(mx+6)+','+(my-6)+' L'+(mx-6)+','+(my+6)+'" stroke="#4a3626" stroke-width="3"/>';
+        s += '<circle cx="'+(mx-24)+'" cy="'+(my-24)+'" r="3.5" fill="#B9862F"/>';
+        s += '<circle cx="'+(mx+24)+'" cy="'+(my-24)+'" r="3.5" fill="#B9862F"/>';
+        s += '<circle cx="'+(mx-24)+'" cy="'+(my+24)+'" r="3.5" fill="#B9862F"/>';
+        s += '<circle cx="'+(mx+24)+'" cy="'+(my+24)+'" r="3.5" fill="#B9862F"/>';
+      }
+      s += '</g>';
+    }
+  }
+  s += '</svg>';
+  box.innerHTML = s;
+  $('submit-p5').disabled = !G.seenPlaque;
+}
+function showPlaque(){
+  G.seenPlaque = true;
+  sfx('select');
+  var ov = $('plaqueZoom');
+  if(!ov){
+    ov = document.createElement('div');
+    ov.id = 'plaqueZoom';
+    ov.className = 'plaque-zoom';
+    ov.innerHTML = '<div class="pz-card" role="dialog" aria-label="匾额特写">' +
+      '<div class="pz-title">观匾</div>' +
+      '<div class="pz-plaque">百密无疏</div>' +
+      '<div class="pz-note">『密』字之下，刻痕缺其半。<br>点画有缺，是为一疏。以缺开锁。</div>' +
+      '<button class="btn small" id="plaqueClose">合卷</button></div>';
+    document.body.appendChild(ov);
+    ov.addEventListener('click', function(e){
+      if(e.target === ov || e.target.id === 'plaqueClose') closePlaque();
+    });
+  }
+  ov.classList.add('show');
+  renderP5();
+}
+function closePlaque(){
+  var ov = $('plaqueZoom');
+  if(ov) ov.classList.remove('show');
+}
+function onPlaqueClick(){ showPlaque(); }
+function onLockClick(id){
+  if(G.solved[4]) return;
+  if(id === 4){
+    if(!G.seenPlaque){
+      sfx('fail');
+      toast('锁内空寂，似缺一物，却不知所以。先观匾。');
+    } else {
+      G.solved[4] = true;
+      renderP5();
+      toast('虚位得钥，机簧转动，门开了！','ok');
+      pass(5);
+    }
+  } else {
+    sfx('fail'); shake();
+    G.tries[4]++;
+    toast('此件已固，非钥也。','err');
+  }
+}
+$('submit-p5').addEventListener('click', function(){
+  if(!G.seenPlaque){ toast('尚未观匾，不知缺处。'); return; }
+  onLockClick(4);
+});
+document.addEventListener('click', function(e){
+  var t = e.target.closest ? e.target.closest('#plaque') : null;
+  if(t && G.trap === 5) onPlaqueClick();
+});
+
+/* ==================== 初始化 ==================== */
+$('startBtn').addEventListener('click', function(){
+  ensureAudio();
+  sfx('click');
+  go('p1');
+});
+$('replayBtn').addEventListener('click', function(){
+  sfx('click');
+  G.solved = [false,false,false,false,false];
+  G.tries = [0,0,0,0,0];
+  G.sel = {}; G.fixed = false; G.seenPlaque = false; G.seq = [];
+  go('start');
+});
+var sb = $('soundBtn');
+function syncSound(){
+  sb.classList.toggle('off', !G.sound);
+  sb.setAttribute('aria-checked', G.sound ? 'true' : 'false');
+  sb.textContent = G.sound ? '声' : '静';
+}
+sb.addEventListener('click', function(){
+  ensureAudio();
+  G.sound = !G.sound;
+  try{ localStorage.setItem('bmyx_sound', G.sound ? 'on' : 'off'); }catch(e){}
+  if(G.sound) sfx('click');
+  syncSound();
+});
+$('clue-p1').addEventListener('click', function(){
+  renderBaguaChart();
+  var p = $('cluePanel-p1');
+  p.classList.toggle('open');
+  this.setAttribute('aria-expanded', p.classList.contains('open') ? 'true' : 'false');
+});
+window.addEventListener('hashchange', route);
+syncSound();
+route();
+})();
+</script>
+</body>
+</html>

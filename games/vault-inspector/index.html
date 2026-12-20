@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>百密一疏 · 金库巡查官</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --panel2:#1c2330;
+    --gold:#e8b84b; --gold-soft:#f4d488; --steel:#2a3340;
+    --good:#3fb950; --bad:#f85149; --text:#e6edf3; --muted:#8b949e;
+    --n:3;
+  }
+  *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    font-family:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    background:
+      radial-gradient(1200px 600px at 50% -10%, #1b2433 0%, transparent 60%),
+      radial-gradient(800px 500px at 100% 110%, #241d10 0%, transparent 55%),
+      var(--bg);
+    color:var(--text);
+    display:flex; align-items:center; justify-content:center;
+    min-height:100%; padding:16px; overflow-x:hidden;
+  }
+  #app{width:min(94vw,600px);}
+
+  .screen{display:none; animation:fade .4s ease;}
+  .screen.active{display:block;}
+  @keyframes fade{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:none;}}
+
+  /* ---------- Start ---------- */
+  .title{
+    text-align:center; margin-bottom:8px;
+    font-size:clamp(34px,9vw,56px); font-weight:800; letter-spacing:.18em;
+    background:linear-gradient(180deg,var(--gold-soft),var(--gold));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    text-shadow:0 0 30px rgba(232,184,75,.25);
+  }
+  .subtitle{text-align:center; color:var(--muted); letter-spacing:.3em; font-size:13px; margin-bottom:22px;}
+  .card{
+    background:linear-gradient(180deg,var(--panel),var(--panel2));
+    border:1px solid #2a3140; border-radius:18px; padding:20px 20px 22px;
+    box-shadow:0 20px 60px rgba(0,0,0,.45);
+  }
+  .lore{color:#c9d4e0; line-height:1.8; font-size:14.5px; margin-bottom:18px;}
+  .lore b{color:var(--gold-soft);}
+  .rules{display:grid; gap:10px; margin-bottom:20px;}
+  .rule{display:flex; gap:11px; align-items:flex-start; font-size:13.5px; color:#b9c4d0;}
+  .rule .ico{font-size:18px; line-height:1.2; width:22px; text-align:center;}
+  .btn{
+    display:block; width:100%; padding:15px; border:none; border-radius:14px;
+    font-size:17px; font-weight:700; letter-spacing:.1em; cursor:pointer;
+    color:#1a1305; background:linear-gradient(180deg,var(--gold-soft),var(--gold));
+    box-shadow:0 10px 30px rgba(232,184,75,.35); transition:transform .12s, filter .12s;
+  }
+  .btn:active{transform:translateY(2px) scale(.99); filter:brightness(1.05);}
+  .btn.ghost{background:transparent; color:var(--muted); border:1px solid #30384a; box-shadow:none; margin-top:10px; font-weight:600;}
+
+  /* ---------- HUD ---------- */
+  .hud{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px;}
+  .hud .stat{background:var(--panel); border:1px solid #2a3140; border-radius:12px; padding:8px 12px; flex:1; text-align:center;}
+  .hud .stat .k{font-size:11px; color:var(--muted); letter-spacing:.1em;}
+  .hud .stat .v{font-size:20px; font-weight:800; color:var(--gold-soft); margin-top:2px;}
+  .hud .stat .v.small{font-size:15px;}
+
+  .timewrap{height:12px; background:#0c1118; border:1px solid #2a3140; border-radius:99px; overflow:hidden; margin-bottom:14px;}
+  #timebar{height:100%; width:100%; border-radius:99px; background:linear-gradient(90deg,#3fb950,#e8b84b); transition:width .1s linear;}
+
+  .bar{display:flex; gap:10px; margin-bottom:14px;}
+  .bar .seg{flex:1; text-align:center; font-size:12px; color:var(--muted);}
+  .bar .seg b{display:block; color:var(--text); font-size:15px; margin-top:2px;}
+
+  /* ---------- Grid ---------- */
+  #grid{
+    display:grid; grid-template-columns:repeat(var(--n),1fr); gap:8px;
+    background:var(--panel); border:1px solid #2a3140; border-radius:16px; padding:10px;
+  }
+  .tile{
+    aspect-ratio:1/1; border:none; border-radius:12px; padding:6px; cursor:pointer;
+    background:#10161f; transition:transform .12s, box-shadow .15s, opacity .2s;
+    position:relative;
+  }
+  .tile svg{display:block; width:100%; height:100%;}
+  .tile:hover{transform:scale(1.04); box-shadow:0 0 0 2px rgba(232,184,75,.35);}
+  .tile:active{transform:scale(.97);}
+  .tile.correct{animation:pop .5s ease; box-shadow:0 0 0 3px var(--good), 0 0 24px var(--good);}
+  .tile.wrong{animation:shake .4s ease; box-shadow:0 0 0 3px var(--bad);}
+  .tile.reveal{animation:pop .5s ease; box-shadow:0 0 0 3px var(--gold), 0 0 26px var(--gold);}
+  .tile.safe{cursor:default; opacity:.32; filter:grayscale(1);}
+  .tile.safe::after{content:"✓"; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:26px; color:var(--good); font-weight:900;}
+  .tile:disabled{cursor:default;}
+  @keyframes pop{0%{transform:scale(1);}40%{transform:scale(1.12);}100%{transform:scale(1);}}
+  @keyframes shake{0%,100%{transform:translateX(0);}20%{transform:translateX(-6px);}40%{transform:translateX(6px);}60%{transform:translateX(-4px);}80%{transform:translateX(4px);}}
+
+  .controls{display:flex; gap:10px; margin-top:14px;}
+  .controls .btn{padding:11px; font-size:14px;}
+
+  /* ---------- Toast ---------- */
+  #toast{
+    position:fixed; left:50%; top:18px; transform:translateX(-50%) translateY(-20px);
+    background:var(--panel2); border:1px solid #2a3140; color:var(--text);
+    padding:10px 18px; border-radius:99px; font-weight:700; font-size:14px;
+    opacity:0; pointer-events:none; transition:all .25s; z-index:20; white-space:nowrap;
+    box-shadow:0 10px 30px rgba(0,0,0,.5);
+  }
+  #toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+  #toast.good{border-color:var(--good); color:var(--good);}
+  #toast.bad{border-color:var(--bad); color:var(--bad);}
+  #toast.hint{border-color:var(--gold); color:var(--gold-soft);}
+
+  /* ---------- Game Over ---------- */
+  .go-title{text-align:center; font-size:30px; font-weight:800; color:var(--bad); letter-spacing:.1em; margin-bottom:6px;}
+  .go-sub{text-align:center; color:var(--muted); margin-bottom:20px; font-size:14px;}
+  .score-big{text-align:center; font-size:64px; font-weight:900; color:var(--gold-soft); text-shadow:0 0 30px rgba(232,184,75,.3);}
+  .score-label{text-align:center; color:var(--muted); letter-spacing:.3em; font-size:12px; margin-bottom:18px;}
+  .go-stats{display:flex; gap:10px; margin-bottom:22px;}
+  .go-stats .stat{background:var(--panel); border:1px solid #2a3140; border-radius:12px; padding:12px; flex:1; text-align:center;}
+  .go-stats .stat .k{font-size:11px; color:var(--muted);}
+  .go-stats .stat .v{font-size:22px; font-weight:800; color:var(--text); margin-top:4px;}
+  .newbest{text-align:center; color:var(--gold-soft); font-weight:800; margin-bottom:14px; letter-spacing:.2em; animation:fade .6s;}
+  .foot{text-align:center; color:#586069; font-size:11px; margin-top:18px; letter-spacing:.1em;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- START -->
+  <section id="start" class="screen active">
+    <h1 class="title">百密一疏</h1>
+    <div class="subtitle">金 库 巡 查 官</div>
+    <div class="card">
+      <p class="lore">你布下天罗地网，<b>万无一失</b>——满屏严丝合缝的保险门。但再周密的防线，也总有一处<b>破绽</b>。在时间耗尽前，揪出那扇<b>唯一不对劲</b>的门。</p>
+      <div class="rules">
+        <div class="rule"><span class="ico">🔍</span><span>每关满屏相同的保险门，其中 <b>1 扇</b>藏着破绽：色调微差 / 锁盘被转动 / 出现裂痕 / 缺一颗铆钉。</span></div>
+        <div class="rule"><span class="ico">⏱️</span><span>点错或被时间追上都会 <b>扣 1 生命</b>，并暴露当前破绽。3 条命用完即结束。</span></div>
+        <div class="rule"><span class="ico">🔥</span><span>连续找对触发 <b>连击倍率</b>，剩余时间越多得分越高。关卡越深，门越多、差别越隐蔽。</span></div>
+        <div class="rule"><span class="ico">💡</span><span>实在看不出？用 <b>提示</b> 排除一处安全门（代价：−3 秒）。</span></div>
+      </div>
+      <button class="btn" id="startBtn">开 始 巡 查</button>
+      <button class="btn ghost" id="bestBtn">历史最高分：0</button>
+    </div>
+    <div class="foot">提示：差别有时极细微，盯住锁盘与铆钉</div>
+  </section>
+
+  <!-- GAME -->
+  <section id="game" class="screen">
+    <div class="hud">
+      <div class="stat"><div class="k">关卡</div><div class="v" id="hudLevel">1</div></div>
+      <div class="stat"><div class="k">得分</div><div class="v" id="hudScore">0</div></div>
+      <div class="stat"><div class="k">连击</div><div class="v small" id="hudCombo">x1</div></div>
+      <div class="stat"><div class="k">生命</div><div class="v small" id="hudLives">❤❤❤</div></div>
+    </div>
+    <div class="timewrap"><div id="timebar"></div></div>
+    <div class="bar">
+      <div class="seg">网格 <b id="segGrid">3×3</b></div>
+      <div class="seg">破绽类型 <b id="segType">—</b></div>
+      <div class="seg">倍率 <b id="segMult">1.0×</b></div>
+    </div>
+    <div id="grid"></div>
+    <div class="controls">
+      <button class="btn ghost" id="hintBtn" style="flex:1">💡 提示 (−3秒)</button>
+      <button class="btn ghost" id="quitBtn" style="flex:1">⏹ 退出</button>
+    </div>
+  </section>
+
+  <!-- GAME OVER -->
+  <section id="over" class="screen">
+    <div class="card">
+      <div class="go-title">巡查结束</div>
+      <div class="go-sub">破绽终究还是溜走了……</div>
+      <div class="score-big" id="finalScore">0</div>
+      <div class="score-label">最 终 得 分</div>
+      <div id="newbest" class="newbest" style="display:none">★ 新 纪 录 ★</div>
+      <div class="go-stats">
+        <div class="stat"><div class="k">抵达关卡</div><div class="v" id="finalLevel">1</div></div>
+        <div class="stat"><div class="k">历史最高</div><div class="v" id="finalBest">0</div></div>
+        <div class="stat"><div class="k">最高连击</div><div class="v" id="finalCombo">0</div></div>
+      </div>
+      <button class="btn" id="againBtn">再 来 一 局</button>
+      <button class="btn ghost" id="homeBtn">返 回 首 页</button>
+    </div>
+  </section>
+
+</div>
+
+<div id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+
+const TYPE_NAME = {tint:'色调微差', rotation:'锁盘偏转', crack:'细微裂痕', bolt:'缺失铆钉'};
+const DIFF_TYPES = ['tint','rotation','crack','bolt'];
+
+let state = {
+  level:1, score:0, lives:3, combo:0, maxCombo:0,
+  best:Number(localStorage.getItem('bmyc_best')||0),
+  flawIndex:-1, config:null, roundType:null,
+  timeLeft:0, timerId:null, running:false,
+};
+
+/* ---------- 关卡配置 ---------- */
+function buildConfig(level){
+  let gridSize;
+  if(level<=2) gridSize=3;
+  else if(level<=5) gridSize=4;
+  else if(level<=9) gridSize=5;
+  else if(level<=14) gridSize=6;
+  else gridSize=7;
+  const time = Math.max(5, 14 - level*0.45);
+  const d = Math.min(1, (level-1)/20); // 难度 0..1
+  return {gridSize, time, d};
+}
+
+/* ---------- 保险门 SVG ---------- */
+function doorSVG(o={}){
+  const hue = 205 + (o.hue||0);
+  const sat = 22;
+  const L = 50 + (o.L||0);
+  const frame = `hsl(${hue} ${sat}% ${L-20}%)`;
+  const door  = `hsl(${hue} ${sat}% ${L}%)`;
+  const rim   = `hsl(${hue} ${sat+4}% ${L+10}%)`;
+  const spoke = `hsl(${hue} ${sat+4}% ${L+22}%)`;
+  const dark  = `hsl(${hue} ${sat}% ${L-32}%)`;
+
+  // 铆钉（8 颗）
+  let bolts='';
+  const boltCount=8;
+  for(let i=0;i<boltCount;i++){
+    if(i===o.missBolt) continue;
+    const a=(i/boltCount)*Math.PI*2 - Math.PI/2;
+    const bx=50+Math.cos(a)*40, by=50+Math.sin(a)*40;
+    bolts+=`<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="2.6" fill="${dark}"/>`;
+  }
+  const rot=o.rot||0;
+  let crack='';
+  if(o.crack){
+    crack=`<path d="M32 22 L44 38 L37 50 L52 64 L45 82" fill="none" stroke="${dark}" stroke-width="${o.crackW||2}" stroke-linejoin="round" stroke-linecap="round" opacity="${o.crackO||0.9}"/>`;
+  }
+  return `<svg viewBox="0 0 100 100">
+    <rect x="6" y="6" width="88" height="88" rx="13" fill="${frame}"/>
+    <circle cx="50" cy="50" r="36" fill="${door}" stroke="${dark}" stroke-width="2"/>
+    <circle cx="50" cy="50" r="25" fill="${rim}" stroke="${dark}" stroke-width="1.5"/>
+    <g transform="rotate(${rot} 50 50)">
+      <line x1="50" y1="28" x2="50" y2="72" stroke="${spoke}" stroke-width="4.5" stroke-linecap="round"/>
+      <line x1="28" y1="50" x2="72" y2="50" stroke="${spoke}" stroke-width="4.5" stroke-linecap="round"/>
+    </g>
+    <circle cx="50" cy="50" r="6" fill="${spoke}" stroke="${dark}" stroke-width="1.5"/>
+    ${bolts}
+    ${crack}
+  </svg>`;
+}
+
+/* ---------- 渲染一关 ---------- */
+function renderRound(){
+  const cfg = state.config;
+  const n = cfg.gridSize, total = n*n;
+  state.flawIndex = Math.floor(Math.random()*total);
+  const type = DIFF_TYPES[Math.floor(Math.random()*DIFF_TYPES.length)];
+  state.roundType = type;
+  const d = cfg.d;
+
+  const lightDelta = 16 - d*12;   // 16 -> 4
+  const hueDelta   = 14 - d*10;   // 14 -> 4
+  const rotDelta   = 24 - d*18;   // 24 -> 6
+  const crackW     = 3 - d*1.8;   // 3 -> 1.2
+  const crackO     = 0.95 - d*0.4;
+
+  const grid = $('#grid');
+  grid.style.setProperty('--n', n);
+  grid.innerHTML='';
+  for(let i=0;i<total;i++){
+    const btn=document.createElement('button');
+    btn.className='tile';
+    const o={};
+    if(i===state.flawIndex){
+      if(type==='tint'){ o.L=lightDelta; o.hue=hueDelta; }
+      else if(type==='rotation'){ o.rot=rotDelta; }
+      else if(type==='crack'){ o.crack=true; o.crackW=crackW; o.crackO=crackO; }
+      else if(type==='bolt'){ o.missBolt=Math.floor(Math.random()*8); }
+    }
+    btn.innerHTML=doorSVG(o);
+    btn.addEventListener('click',()=>onTileClick(i,btn));
+    grid.appendChild(btn);
+  }
+  $('#segGrid').textContent = n+'×'+n;
+  $('#segType').textContent = TYPE_NAME[type];
+}
+
+/* ---------- 计时 ---------- */
+function startTimer(){
+  state.timeLeft = state.config.time;
+  updateTimeBar();
+  clearInterval(state.timerId);
+  state.timerId=setInterval(()=>{
+    state.timeLeft -= 0.1;
+    if(state.timeLeft<=0){ state.timeLeft=0; updateTimeBar(); onTimeout(); }
+    else updateTimeBar();
+  },100);
+}
+function updateTimeBar(){
+  const pct = Math.max(0,(state.timeLeft/state.config.time)*100);
+  const bar=$('#timebar');
+  bar.style.width = pct+'%';
+  bar.style.background = pct>50 ? 'linear-gradient(90deg,#3fb950,#e8b84b)'
+    : pct>25 ? 'linear-gradient(90deg,#e8b84b,#f0883e)'
+    : 'linear-gradient(90deg,#f0883e,#f85149)';
+}
+
+/* ---------- 交互 ---------- */
+function onTileClick(i,btn){
+  if(!state.running || btn.disabled) return;
+  if(i===state.flawIndex){
+    clearInterval(state.timerId);
+    btn.classList.add('correct');
+    const timeBonus = Math.round(state.timeLeft*10);
+    const base = 100 + state.config.gridSize*20;
+    const mult = 1 + state.combo*0.5;
+    const gained = Math.round((base+timeBonus)*mult);
+    state.score += gained;
+    state.combo++; state.maxCombo=Math.max(state.maxCombo,state.combo);
+    beep('good');
+    showToast(`找到破绽！+${gained}`,'good');
+    updateHUD();
+    lockBoard();
+    setTimeout(()=>{ state.level++; state.config=buildConfig(state.level); renderRound(); startTimer(); updateHUD(); },680);
+  }else{
+    btn.classList.add('wrong');
+    btn.disabled=true;
+    state.combo=0;
+    state.lives--;
+    // 扣时间但不直接归零，避免与超时判定叠加扣命
+    state.timeLeft=Math.max(0.4,state.timeLeft-2);
+    beep('bad');
+    showToast('不是这里！−1 生命','bad');
+    updateHUD();
+    if(state.lives<=0){ clearInterval(state.timerId); lockBoard(); setTimeout(endGame,700); }
+  }
+}
+function onTimeout(){
+  clearInterval(state.timerId);
+  state.combo=0;
+  state.lives--;
+  const tiles=$$('#grid .tile');
+  if(tiles[state.flawIndex]) tiles[state.flawIndex].classList.add('reveal');
+  beep('bad');
+  showToast('时间到！破绽暴露','bad');
+  updateHUD();
+  lockBoard();
+  if(state.lives<=0){ setTimeout(endGame,850); }
+  else { setTimeout(()=>{ state.config=buildConfig(state.level); renderRound(); startTimer(); },950); }
+}
+function lockBoard(){ $$('#grid .tile').forEach(t=>t.disabled=true); }
+
+function useHint(){
+  if(!state.running) return;
+  const tiles=$$('#grid .tile');
+  const safe=[];
+  tiles.forEach((t,idx)=>{ if(idx!==state.flawIndex && !t.disabled) safe.push(idx); });
+  if(safe.length===0) return;
+  const pick=safe[Math.floor(Math.random()*safe.length)];
+  tiles[pick].classList.add('safe');
+  tiles[pick].disabled=true;
+  state.timeLeft=Math.max(0,state.timeLeft-3);
+  showToast('提示：已排除一处安全门 (−3秒)','hint');
+}
+
+/* ---------- HUD / Toast ---------- */
+function updateHUD(){
+  $('#hudLevel').textContent=state.level;
+  $('#hudScore').textContent=state.score;
+  $('#hudCombo').textContent='x'+(1+state.combo*0.5).toFixed(1);
+  $('#hudLives').textContent='❤'.repeat(state.lives)+'♡'.repeat(Math.max(0,3-state.lives));
+  $('#segMult').textContent=(1+state.combo*0.5).toFixed(1)+'×';
+}
+let toastTimer;
+function showToast(msg,kind){
+  const t=$('#toast');
+  t.textContent=msg; t.className='show '+(kind||'');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>{ t.className=''; },1400);
+}
+
+/* ---------- 音效 ---------- */
+let actx;
+function ensureAudio(){ if(!actx){ try{ actx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } }
+function beep(kind){
+  if(!actx) return;
+  const o=actx.createOscillator(), g=actx.createGain();
+  o.connect(g); g.connect(actx.destination);
+  const now=actx.currentTime;
+  if(kind==='good'){
+    o.type='sine'; o.frequency.setValueAtTime(620,now); o.frequency.exponentialRampToValueAtTime(940,now+0.12);
+    g.gain.setValueAtTime(0.0001,now); g.gain.exponentialRampToValueAtTime(0.22,now+0.01); g.gain.exponentialRampToValueAtTime(0.0001,now+0.28);
+    o.start(now); o.stop(now+0.3);
+  }else{
+    o.type='square'; o.frequency.setValueAtTime(180,now); o.frequency.exponentialRampToValueAtTime(90,now+0.18);
+    g.gain.setValueAtTime(0.0001,now); g.gain.exponentialRampToValueAtTime(0.16,now+0.01); g.gain.exponentialRampToValueAtTime(0.0001,now+0.22);
+    o.start(now); o.stop(now+0.24);
+  }
+}
+
+/* ---------- 流程 ---------- */
+function showScreen(id){
+  $$('.screen').forEach(s=>s.classList.remove('active'));
+  $('#'+id).classList.add('active');
+}
+function startGame(){
+  ensureAudio();
+  state.level=1; state.score=0; state.lives=3; state.combo=0; state.maxCombo=0;
+  state.running=true;
+  state.config=buildConfig(state.level);
+  showScreen('game'); updateHUD(); renderRound(); startTimer();
+}
+function endGame(){
+  state.running=false; clearInterval(state.timerId);
+  const isBest = state.score>state.best;
+  if(isBest){ state.best=state.score; localStorage.setItem('bmyc_best',state.best); }
+  $('#finalScore').textContent=state.score;
+  $('#finalLevel').textContent=state.level;
+  $('#finalBest').textContent=state.best;
+  $('#finalCombo').textContent=state.maxCombo;
+  $('#newbest').style.display = isBest ? 'block':'none';
+  $('#bestBtn').textContent='历史最高分：'+state.best;
+  showScreen('over');
+}
+
+/* ---------- 绑定 ---------- */
+$('#startBtn').addEventListener('click',startGame);
+$('#againBtn').addEventListener('click',startGame);
+$('#homeBtn').addEventListener('click',()=>showScreen('start'));
+$('#quitBtn').addEventListener('click',()=>{ state.running=false; clearInterval(state.timerId); showScreen('start'); });
+$('#hintBtn').addEventListener('click',useHint);
+$('#bestBtn').textContent='历史最高分：'+state.best;
+</script>
+</body>
+</html>

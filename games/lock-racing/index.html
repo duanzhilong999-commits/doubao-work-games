@@ -1,0 +1,2129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>谜锁竞速 · LOCK RACING</title>
+<style>
+:root{
+  --bg:#060a11;--bg2:#0a1220;--panel:#0c1524;--panel2:#101b2c;
+  --line:#1b2940;--line2:#2a3b55;--text:#e7effb;--dim:#8a9ab4;--dim2:#5f7089;
+  --gold:#f3c15c;--gold2:#ffe2a3;--cyan:#54d8e6;--green:#57e0a4;--red:#ff6f81;--purple:#af8cff;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:
+    radial-gradient(900px 500px at 18% -8%,rgba(243,193,92,.10),transparent 60%),
+    radial-gradient(800px 500px at 88% 4%,rgba(84,216,230,.08),transparent 62%),
+    linear-gradient(180deg,#070b13,#050810 60%,#04070d);
+  color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  min-height:100vh;-webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;opacity:.45;
+  background-image:linear-gradient(rgba(80,110,160,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(80,110,160,.055) 1px,transparent 1px);
+  background-size:44px 44px;mask-image:radial-gradient(circle at 50% 30%,#000 30%,transparent 85%);
+}
+a{color:inherit}
+button{font-family:inherit}
+/* ---------- top ---------- */
+.topbar{
+  position:relative;z-index:2;max-width:1180px;margin:0 auto;padding:24px 20px 8px;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+}
+.brand{display:flex;align-items:center;gap:13px;min-width:0}
+.dial{
+  width:46px;height:46px;border-radius:50%;flex:none;position:relative;
+  background:conic-gradient(from 18deg,#f3c15c,#4a3510,#f3c15c,#7d5c1d,#f3c15c);
+  box-shadow:0 0 0 1px rgba(0,0,0,.6),0 0 22px rgba(243,193,92,.22);
+  display:grid;place-items:center;
+}
+.dial::before{content:"";position:absolute;inset:5px;border-radius:50%;background:#070c14}
+.dial span{position:relative;font:800 15px ui-monospace;color:var(--gold2);letter-spacing:.5px}
+.brand h1{margin:0;font-size:24px;letter-spacing:4px;font-weight:800;color:#f7f2e4}
+.brand small{display:block;margin-top:2px;font:700 10px ui-monospace;letter-spacing:2.2px;color:var(--dim2)}
+.top-right{display:flex;align-items:center;gap:8px}
+.icon-btn{
+  width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:rgba(13,21,35,.8);
+  color:var(--dim);font-size:15px;cursor:pointer;transition:.18s;
+}
+.icon-btn:hover{color:var(--gold);border-color:var(--line2)}
+.player-chip{
+  display:flex;align-items:center;gap:9px;padding:6px 12px 6px 6px;border-radius:13px;
+  border:1px solid rgba(243,193,92,.25);background:rgba(13,21,35,.85);cursor:pointer;transition:.18s;color:inherit;
+}
+.player-chip:hover{border-color:rgba(243,193,92,.5)}
+.avatar{
+  width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none;
+  background:linear-gradient(160deg,#f3c15c,#8a5c12);color:#211503;font-weight:900;font-size:14px;
+}
+.pc-text b{display:block;font-size:12.5px;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc-text small{display:block;font-size:10px;color:var(--dim);margin-top:1px}
+.pc-text em{font-style:normal;color:var(--gold);font-weight:800}
+/* ---------- tabs ---------- */
+.tabs{
+  position:relative;z-index:2;max-width:1180px;margin:0 auto;padding:10px 20px 0;
+  display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;
+}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  flex:none;display:flex;align-items:center;gap:7px;padding:10px 13px;border-radius:11px 11px 0 0;
+  border:1px solid transparent;border-bottom:none;background:transparent;color:var(--dim);
+  font-size:13px;font-weight:700;cursor:pointer;transition:.18s;white-space:nowrap;
+}
+.tab span{font:700 9.5px ui-monospace;color:var(--dim2);letter-spacing:1px}
+.tab:hover{color:var(--text);background:rgba(255,255,255,.03)}
+.tab.active{
+  color:var(--gold);background:linear-gradient(180deg,#111b2c,#0b1320);
+  border-color:var(--line);box-shadow:inset 0 2px 0 rgba(243,193,92,.5);
+}
+.tab.active span{color:var(--gold2)}
+/* ---------- layout ---------- */
+main{position:relative;z-index:2;max-width:1180px;margin:0 auto;padding:0 20px 64px}
+.view{display:none}
+#soloSolve,#pkStagePanel,#campSolve{scroll-margin-top:74px}
+.view.active{display:block;animation:rise .35s cubic-bezier(.22,.9,.3,1)}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.grid2{display:grid;grid-template-columns:1fr .78fr;gap:14px;align-items:start}
+.panel{
+  background:linear-gradient(180deg,rgba(14,23,38,.94),rgba(9,15,26,.94));
+  border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;
+  box-shadow:0 18px 40px rgba(0,0,0,.22);
+}
+.panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+.panel-head h2{margin:0;font-size:15px;letter-spacing:.5px;display:flex;align-items:center;gap:8px}
+.panel-head h2::before{content:"";width:3px;height:14px;border-radius:2px;background:var(--gold);display:inline-block}
+.panel-head .sub{margin:5px 0 0;font-size:12px;color:var(--dim);line-height:1.55;max-width:560px}
+.tag{
+  font:700 9.5px ui-monospace;letter-spacing:1.2px;color:var(--cyan);border:1px solid rgba(84,216,230,.28);
+  background:rgba(84,216,230,.07);padding:4px 8px;border-radius:7px;white-space:nowrap;
+}
+.tag.gold{color:var(--gold);border-color:rgba(243,193,92,.35);background:rgba(243,193,92,.08)}
+.lbl{font-size:12px;color:var(--dim);display:block;margin-bottom:8px}
+.fine{font-size:11.5px;color:var(--dim2);line-height:1.6;margin:10px 0 0}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.row-between{display:flex;justify-content:space-between;align-items:center;gap:10px}
+/* ---------- buttons ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  border-radius:10px;border:1px solid var(--line2);background:#0e1727;color:#cfdaee;
+  font-size:12.5px;font-weight:700;padding:10px 14px;cursor:pointer;transition:.16s;
+}
+.btn:hover{border-color:#3c5478;color:#fff;background:#122036}
+.btn.primary{
+  background:linear-gradient(180deg,#f6cd77,#e5a93d);border-color:rgba(255,226,163,.5);
+  color:#211503;box-shadow:0 9px 24px rgba(243,193,92,.22);
+}
+.btn.primary:hover{filter:brightness(1.06);color:#211503}
+.btn.ghost{background:transparent}
+.btn.danger{color:#ffc2ca;border-color:rgba(255,111,129,.35);background:rgba(255,111,129,.08)}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.mini-btn{font-size:10.5px;padding:5px 9px;border-radius:7px;border:1px solid var(--line2);background:#0c1626;color:var(--gold);cursor:pointer}
+/* ---------- chips / switch ---------- */
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{
+  min-width:38px;height:34px;padding:0 10px;border-radius:9px;border:1px solid var(--line2);
+  background:#0a1322;color:var(--dim);font:700 12px ui-monospace;cursor:pointer;transition:.15s;
+}
+.chip:hover{color:var(--text);border-color:#3b5175}
+.chip.on{background:rgba(243,193,92,.14);border-color:rgba(243,193,92,.6);color:var(--gold)}
+.switch{width:44px;height:24px;border-radius:12px;border:1px solid var(--line2);background:#0a1220;position:relative;cursor:pointer;flex:none}
+.switch i{position:absolute;width:18px;height:18px;border-radius:50%;background:#5f7089;top:2px;left:2px;transition:.18s}
+.switch.on{border-color:rgba(243,193,92,.5);background:rgba(243,193,92,.12)}
+.switch.on i{left:22px;background:var(--gold)}
+/* ---------- locks ---------- */
+.lock-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}
+.lock-slot{
+  position:relative;border:1px solid var(--line);border-radius:12px;padding:10px;min-height:88px;
+  background:linear-gradient(180deg,#0e1727,#0a101b);cursor:pointer;transition:.18s;text-align:left;color:inherit;
+  display:flex;flex-direction:column;justify-content:space-between;gap:6px;
+  font-family:inherit;
+}
+.lock-slot:hover{border-color:#38507a;transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.3)}
+.lock-slot.empty{border-style:dashed;color:var(--dim2);align-items:center;justify-content:center;font-size:11.5px;gap:4px}
+.lock-slot.empty .plus{font-size:19px;color:var(--dim2);line-height:1}
+.lock-slot.empty:hover{color:var(--gold);border-color:var(--gold2)}
+.lock-slot.breached{border-color:rgba(255,111,129,.42);background:linear-gradient(180deg,rgba(255,111,129,.09),#0a101b)}
+.ls-top{display:flex;justify-content:space-between;align-items:center;font:700 10px ui-monospace;color:var(--dim2);letter-spacing:1px}
+.ls-flag{font-size:9.5px;padding:2px 6px;border-radius:6px;letter-spacing:0}
+.ls-flag.ok{color:var(--green);background:rgba(87,224,164,.1)}
+.ls-flag.bad{color:var(--red);background:rgba(255,111,129,.12)}
+.ls-time{font:800 22px ui-monospace;color:var(--gold2);letter-spacing:.5px}
+.ls-meta{font-size:10px;color:var(--dim2)}
+/* ---------- alert ---------- */
+.alert-card{
+  margin-top:12px;border:1px solid rgba(243,193,92,.4);background:rgba(243,193,92,.075);
+  border-radius:12px;padding:13px 14px;
+}
+.alert-card h3{margin:0 0 6px;font-size:13px;color:#ffe2a3}
+.alert-card p{margin:4px 0;font-size:11.5px;color:#c9d6ea;line-height:1.55}
+.alert-card .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+/* ---------- opponents ---------- */
+.opp-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.opp-card{
+  display:flex;gap:10px;align-items:flex-start;text-align:left;padding:10px;border-radius:12px;
+  border:1px solid var(--line);background:#0b1424;color:inherit;cursor:pointer;transition:.16s;font-family:inherit;
+}
+.opp-card:hover{border-color:#35507a;background:#0e1a2c}
+.opp-card.on{border-color:rgba(243,193,92,.55);background:rgba(243,193,92,.07)}
+.opp-ava{
+  width:36px;height:36px;border-radius:10px;background:#101c2e;display:grid;place-items:center;
+  font-size:18px;flex:none;border:1px solid var(--line2);
+}
+.opp-main{min-width:0;flex:1}
+.opp-name{font-size:13px;font-weight:800;display:flex;align-items:center;gap:6px}
+.opp-tier{font-size:9px;font-weight:600;color:var(--dim);border:1px solid var(--line2);padding:1px 5px;border-radius:5px}
+.opp-sub{font-size:10px;color:var(--dim2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.opp-meta{display:flex;gap:8px;font-size:9.5px;color:var(--dim);margin-top:5px;flex-wrap:wrap}
+.opp-meta b{color:var(--text)}
+.dots{display:flex;gap:3px;margin-top:6px}
+.dots i{width:8px;height:8px;border-radius:2px;background:#22314a}
+.dots i.win{background:var(--green)}
+.dots i.lose{background:var(--red)}
+.dots i.repl{background:var(--purple)}
+/* ---------- detail ---------- */
+.opp-detail{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.od-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.od-head .who{display:flex;gap:10px;align-items:center}
+.od-prog{display:flex;gap:12px;flex-wrap:wrap;font-size:10.5px;color:var(--dim);margin:10px 0}
+.od-prog b{color:var(--text);font-family:ui-monospace}
+.od-prog .bad{color:var(--red)}
+.od-prog .ok{color:var(--green)}
+.lock-list{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.lock-row{display:grid;grid-template-columns:44px 1fr auto auto;gap:10px;align-items:center;padding:9px 10px;border-bottom:1px solid #151f2e}
+.lock-row:last-child{border-bottom:none}
+.lock-row.next{background:rgba(243,193,92,.055)}
+.lock-row .n{font:700 9.5px ui-monospace;color:var(--dim2);letter-spacing:1px}
+.lock-row .n b{display:block;font-size:15px;color:var(--text);letter-spacing:0}
+.lock-row .body{min-width:0}
+.lock-row .body>b{font-size:11.5px;color:#dbe5f5}
+.lock-row .body small{display:block;font-size:9.5px;color:var(--dim2);margin-top:2px;line-height:1.5}
+.lock-row .body small.purple{color:var(--purple)}
+.state{font-size:10px;padding:3px 7px;border-radius:6px;white-space:nowrap}
+.state.win{color:var(--green);background:rgba(87,224,164,.1)}
+.state.lose{color:var(--red);background:rgba(255,111,129,.1)}
+.state.ready{color:var(--gold);background:rgba(243,193,92,.12)}
+.state.wait{color:var(--dim2);background:#0e1727}
+/* ---------- table ---------- */
+.table{width:100%;border-collapse:collapse;font-size:11.5px}
+.table th{text-align:left;color:var(--dim2);font:700 9.5px ui-monospace;letter-spacing:.7px;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.table td{padding:9px 8px;border-bottom:1px solid #151f2e;color:#cdd8ea;white-space:nowrap}
+.table tr.me td{background:rgba(243,193,92,.07);color:#fff2d2}
+.table td b.rk{font:800 10px ui-monospace;color:var(--dim);display:inline-block;width:16px}
+.table tr.me td b.rk{color:var(--gold)}
+.table .num{font-family:ui-monospace;font-weight:700}
+.table tr:last-child td{border-bottom:none}
+/* ---------- stats ---------- */
+.stat-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.stat{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(13,21,35,.8)}
+.stat b{display:block;font:800 22px ui-monospace;color:var(--gold2);line-height:1.1}
+.stat small{display:block;font-size:10px;color:var(--dim);margin-top:5px}
+/* ---------- feed ---------- */
+.feed-item{display:flex;gap:9px;padding:9px 0;border-bottom:1px solid #151f2e;font-size:11px;color:#c6d2e6;line-height:1.5}
+.feed-item:last-child{border-bottom:none}
+.feed-item i{width:7px;height:7px;border-radius:50%;background:var(--dim2);margin-top:4px;flex:none}
+.feed-item.win i{background:var(--green)}
+.feed-item.lose i{background:var(--red)}
+.feed-item.gold i{background:var(--gold)}
+.feed-item time{margin-left:auto;color:var(--dim2);font:600 9.5px ui-monospace;flex:none}
+.feed-item b{color:#fff}
+.feed-empty{font-size:11px;color:var(--dim2);padding:8px 0}
+/* ---------- solve ---------- */
+.solve{border:1px solid var(--line);border-radius:14px;padding:14px;background:rgba(8,14,24,.9);margin-top:14px}
+.solve-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
+.solve-title{font-size:13px;font-weight:800;letter-spacing:.3px}
+.solve-sub{font-size:10.5px;color:var(--dim2);margin-top:3px}
+.timer{text-align:right;flex:none}
+.timer b{display:block;font:800 24px ui-monospace;color:var(--gold2);letter-spacing:.5px}
+.timer small{font-size:9px;color:var(--dim2);letter-spacing:1px}
+.target-row{margin:8px 0 2px}
+.target-top{display:flex;justify-content:space-between;font-size:10.5px;color:var(--dim);margin-bottom:5px}
+.target-top b{color:var(--gold2);font-family:ui-monospace}
+.target-top .left{color:var(--cyan)}
+.target-top .left.warn{color:var(--red)}
+.target-bar{height:6px;border-radius:4px;background:#152034;overflow:hidden}
+.target-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--gold));transition:width .06s linear}
+.target-bar.hot i{background:linear-gradient(90deg,var(--gold),var(--red))}
+.digits{display:flex;gap:7px;justify-content:center;margin:8px 0 12px;flex-wrap:wrap}
+.digit{
+  width:46px;height:54px;text-align:center;border-radius:10px;border:1px solid #29374f;background:#060b15;
+  color:var(--text);font:800 21px/1 ui-monospace;outline:none;transition:.15s;caret-color:var(--gold);
+  box-shadow:inset 0 2px 10px rgba(0,0,0,.55);flex:0 0 auto;
+}
+.digit:focus{border-color:rgba(243,193,92,.75);box-shadow:0 0 0 3px rgba(243,193,92,.13),inset 0 2px 10px rgba(0,0,0,.55)}
+.digit.filled{color:var(--gold);border-color:#3d4a63}
+.keypad{display:none;grid-template-columns:repeat(3,1fr);gap:6px;max-width:300px;margin:0 auto 11px}
+.solve.touch .keypad{display:grid}
+.keypad button{
+  height:40px;border-radius:8px;border:1px solid #2a3852;background:linear-gradient(180deg,#131d2e,#0b1321);
+  color:#e6eefc;font:800 15px ui-monospace;cursor:pointer;transition:.12s;
+}
+.keypad button:hover{border-color:#41567a;color:var(--gold)}
+.keypad button:active{transform:translateY(1px);background:#0a121f}
+.keypad .ok{color:var(--gold);border-color:rgba(243,193,92,.4)}
+.solve-actions{display:flex;gap:7px}
+.solve-actions .btn{flex:1;padding:9px 8px;font-size:11.5px}
+.solve-legend{display:flex;gap:12px;justify-content:center;color:var(--dim2);font-size:10px;margin-top:7px;flex-wrap:wrap}
+.solve-legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:3px;vertical-align:1px}
+.solve-legend i.a{background:var(--green)}
+.solve-legend i.b{border:1.5px solid var(--gold)}
+.solve-foot{display:flex;justify-content:space-between;gap:10px;color:var(--dim2);font-size:10px;margin-top:8px}
+.solve-foot b{color:var(--cyan);font-family:ui-monospace}
+.attempts{max-height:230px;overflow:auto;margin-top:10px;border-top:1px solid var(--line)}
+.attempt{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:8px 1px;border-bottom:1px solid #16202f}
+.attempt-code{font:700 12.5px/1 ui-monospace;letter-spacing:2.5px;color:#cfdaee}
+.pegs{display:flex;gap:3px;flex-wrap:wrap;min-height:9px}
+.peg{width:8px;height:8px;border-radius:50%;background:#32405a}
+.peg.a{background:var(--green);box-shadow:0 0 7px rgba(87,224,164,.5)}
+.peg.b{background:transparent;border:1.5px solid var(--gold);box-sizing:border-box}
+.attempt-meta{font:600 9.5px ui-monospace;color:var(--dim);text-align:right;white-space:nowrap}
+.attempt-meta b{color:var(--text)}
+.solve-note{margin-top:10px;padding:9px 11px;border-radius:8px;background:rgba(243,193,92,.07);border-left:2px solid var(--gold);color:#e8d6a9;font-size:11px;line-height:1.5}
+.solve.shake{animation:shake .3s}
+@keyframes shake{10%,90%{transform:translateX(-2px)}30%,70%{transform:translateX(3px)}50%{transform:translateX(-4px)}}
+.solve.done .digit{border-color:rgba(87,224,164,.4);color:var(--green)}
+/* ---------- pk ---------- */
+.pk-stage{border:1px solid var(--line);border-radius:14px;padding:14px;background:rgba(8,14,24,.9)}
+.versus{display:grid;grid-template-columns:1fr 40px 1fr;gap:8px;align-items:center;margin-bottom:6px}
+.lane{border:1px solid var(--line);border-radius:10px;padding:10px;background:#0a1422}
+.lane.me{border-color:rgba(243,193,92,.35)}
+.lane.npc{border-color:rgba(84,216,230,.25)}
+.lane .who{font-size:10.5px;color:var(--dim);display:flex;gap:6px;align-items:center}
+.lane .who small{font-size:9px;color:var(--dim2)}
+.clock{font:800 20px ui-monospace;color:var(--gold2);margin:4px 0}
+.lane.npc .clock{color:var(--cyan)}
+.lane .meta{font-size:9.5px;color:var(--dim2)}
+.lane .meta b{color:var(--text)}
+.pbar{height:5px;border-radius:3px;background:#152034;margin-top:6px;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:var(--cyan);transition:width .08s linear}
+.vs{display:grid;place-items:center;font:900 12px ui-monospace;color:var(--dim2);letter-spacing:1px}
+.pk-count{display:grid;place-items:center;padding:28px 10px;min-height:180px}
+.pk-count b{font:900 60px ui-monospace;color:var(--gold);line-height:1}
+.pk-result{text-align:center;padding:8px 0}
+.pk-result .big{font:900 42px/1 ui-monospace;letter-spacing:3px;margin:8px 0}
+.pk-result .big.win{color:var(--green);text-shadow:0 0 24px rgba(87,224,164,.3)}
+.pk-result .big.lose{color:var(--red);text-shadow:0 0 24px rgba(255,111,129,.25)}
+.pk-result .big.draw{color:var(--gold)}
+.pk-result .sub{font-size:11px;color:var(--dim)}
+.pk-result .cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:330px;margin:14px auto 0}
+.pk-result .cmp div{border:1px solid var(--line);border-radius:9px;padding:8px}
+.pk-result .cmp b{display:block;font:800 16px ui-monospace}
+.pk-result .cmp small{font-size:9px;color:var(--dim2)}
+.pk-streak{font-size:10px;color:var(--purple);margin-top:10px}
+/* ---------- campaign ---------- */
+.camp-hero{
+  border:1px solid rgba(243,193,92,.28);
+  background:
+    radial-gradient(600px 240px at 12% 0, rgba(243,193,92,.10), transparent 70%),
+    linear-gradient(180deg,rgba(16,26,42,.96),rgba(9,15,26,.96));
+}
+.camp-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 14px}
+.camp-stat{border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:rgba(8,14,24,.55)}
+.camp-stat b{display:block;font:800 17px ui-monospace;color:var(--gold2)}
+.camp-stat small{font-size:9px;color:var(--dim)}
+.camp-ladder{display:grid;grid-template-columns:repeat(9,1fr);gap:6px;margin-bottom:14px}
+.lvl{
+  border:1px solid var(--line);border-radius:9px;padding:7px 4px;text-align:center;
+  background:rgba(8,14,24,.55);min-height:64px;display:flex;flex-direction:column;justify-content:center;gap:4px;
+}
+.lvl b{font:800 12px ui-monospace;color:var(--dim)}
+.lvl small{font-size:8.5px;color:var(--dim2);line-height:1.4;word-break:break-all}
+.lvl.done{border-color:rgba(87,224,164,.35);background:rgba(87,224,164,.06)}
+.lvl.done b{color:var(--green)}
+.lvl.now{border-color:rgba(243,193,92,.65);background:rgba(243,193,92,.1);box-shadow:0 0 0 1px rgba(243,193,92,.12) inset}
+.lvl.now b{color:var(--gold)}
+.lvl.lock{opacity:.45}
+.camp-cta{margin-top:12px}
+.camp-last{font-size:10.5px;color:var(--dim);margin-top:9px}
+.camp-last b{color:var(--gold2)}
+.camp-rank-note{font-size:10.5px;color:var(--dim2);margin-top:8px}
+.camp-history{margin-top:12px;border-top:1px dashed var(--line);padding-top:8px}
+.camp-history summary{cursor:pointer;font-size:11px;color:var(--dim);outline:none;user-select:none}
+.camp-history summary:hover{color:var(--gold)}
+.camp-history .hist-row{display:flex;gap:10px;align-items:center;font-size:10px;color:#b9c6da;padding:6px 0;border-bottom:1px solid #151f2e}
+.camp-history .hist-row:last-child{border-bottom:none}
+.camp-history .hist-row b{color:var(--gold2);font-family:ui-monospace;width:46px}
+.camp-history .hist-row span{flex:1}
+.camp-history .hist-row time{color:var(--dim2);font-family:ui-monospace}
+/* ---------- modal ---------- */
+.modal-backdrop{
+  position:fixed;inset:0;z-index:70;display:none;place-items:center;padding:16px;
+  background:rgba(2,5,10,.78);backdrop-filter:blur(6px);
+}
+.modal-backdrop.show{display:grid}
+.modal-card{
+  width:min(560px,100%);max-height:92vh;overflow:auto;background:linear-gradient(180deg,#0f1a2b,#0a111d);
+  border:1px solid var(--line2);border-radius:16px;padding:18px;box-shadow:0 30px 80px rgba(0,0,0,.55);
+  animation:pop .22s cubic-bezier(.2,.9,.3,1);
+}
+@keyframes pop{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+.modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+.modal-head h2{margin:0;font-size:16px}
+.modal-head .sub{margin:5px 0 0;font-size:11px;color:var(--dim);line-height:1.5}
+.modal-head .x{
+  width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:transparent;
+  color:var(--dim);cursor:pointer;font-size:14px;flex:none;
+}
+.modal-head .x:hover{color:var(--text);border-color:var(--line2)}
+/* ---------- toast ---------- */
+.toasts{position:fixed;right:16px;bottom:16px;z-index:80;display:flex;flex-direction:column;gap:7px;align-items:flex-end;pointer-events:none}
+.toast{
+  padding:9px 13px;border-radius:9px;border:1px solid var(--line2);background:rgba(13,20,34,.95);
+  color:var(--text);font-size:11.5px;box-shadow:0 12px 30px rgba(0,0,0,.4);max-width:300px;
+}
+.toast.good{border-color:rgba(87,224,164,.4);color:#c8ffe6}
+.toast.bad{border-color:rgba(255,111,129,.4);color:#ffd3d9}
+.toast.gold{border-color:rgba(243,193,92,.45);color:#ffe7b5}
+footer{max-width:1180px;margin:0 auto;padding:18px 20px 28px;display:flex;justify-content:space-between;gap:10px;color:var(--dim2);font-size:10px;flex-wrap:wrap}
+footer .dot{color:var(--green)}
+/* ---------- rules ---------- */
+.rules-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.rule-panel{border:1px solid var(--line);border-radius:13px;padding:14px;background:rgba(12,20,33,.8);margin-bottom:12px}
+.rule-panel h3{margin:0 0 10px;font-size:12.5px;color:var(--gold2);letter-spacing:.4px}
+.rule-panel ul{margin:0;padding-left:16px;font-size:11px;color:#b9c6da;line-height:1.85}
+.rule-panel li b{color:#fff}
+.kv{margin:0;display:grid;grid-template-columns:78px 1fr;gap:6px 8px;font-size:11px;color:#b9c6da;line-height:1.6}
+.kv dt{color:var(--dim2)}
+.kv dd{margin:0}
+.profile-line{display:flex;gap:8px;align-items:center;margin-bottom:9px;flex-wrap:wrap}
+.name-input{
+  flex:1;min-width:150px;height:34px;border-radius:8px;border:1px solid var(--line2);background:#08111d;
+  color:var(--text);padding:0 10px;font-size:12px;outline:none;
+}
+.name-input:focus{border-color:var(--gold)}
+/* ---------- responsive ---------- */
+@media(max-width:900px){
+  .grid2{grid-template-columns:1fr}
+  .lock-grid{grid-template-columns:repeat(3,1fr)}
+  .camp-ladder{grid-template-columns:repeat(5,1fr)}
+  .stat-strip{grid-template-columns:repeat(2,1fr)}
+  .rules-grid{grid-template-columns:1fr}
+}
+@media(max-width:640px){
+  .topbar{padding:16px 14px 4px}
+  main{padding:0 14px 50px}
+  .brand h1{font-size:19px;letter-spacing:2px}
+  .brand small{font-size:8.5px;letter-spacing:1.4px}
+  .brand-cn{display:none}
+  .tabs{padding:8px 10px 0;gap:3px;overflow:visible}
+  .tab{flex:1 1 0;justify-content:center;gap:0;padding:9px 0;font-size:10.5px}
+  .tab span{display:none}
+  .dial{width:38px;height:38px}
+  .pc-text b{display:none}
+  .pc-text small{font-size:9px;white-space:nowrap}
+  .player-chip{padding:5px 8px 5px 5px;gap:6px}
+  #helpBtn{display:none}
+  .panel{padding:14px;border-radius:14px}
+  .panel-head h2{font-size:13.5px}
+  .lock-grid{grid-template-columns:repeat(2,1fr)}
+  .opp-grid{grid-template-columns:1fr}
+  .digit{width:40px;height:50px;font-size:19px}
+  .timer b{font-size:21px}
+  .try{font-size:9px}
+  .camp-ladder{grid-template-columns:repeat(3,1fr)}
+  .camp-stats{grid-template-columns:repeat(2,1fr)}
+  .versus{grid-template-columns:1fr;gap:6px}
+  .vs{display:none}
+  .modal-card{padding:14px;border-radius:14px}
+  .table th:nth-child(5),.table td:nth-child(5),
+  .table th:nth-child(6),.table td:nth-child(6),
+  .table th:nth-child(7),.table td:nth-child(7){display:none}
+  #campRank .table{font-size:10px}
+  #campRank .table th:nth-child(4),#campRank .table td:nth-child(4){display:none}
+  #campRank .table th:nth-child(5),#campRank .table td:nth-child(5),
+  #campRank .table th:nth-child(6),#campRank .table td:nth-child(6){display:table-cell}
+  #campRank .table th,#campRank .table td{padding:7px 4px}
+  .solve-actions .btn{white-space:nowrap;font-size:10.5px}
+  .toasts{left:12px;right:12px;align-items:center}
+  .toast{max-width:calc(100% - 4px)}
+  footer{padding:14px 14px 22px}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="dial"><span>锁</span></div>
+    <div>
+      <h1>谜锁竞速</h1>
+      <small>LOCK RACING<span class="brand-cn"> · 密码竞技场</span></small>
+    </div>
+  </div>
+  <div class="top-right">
+    <button class="icon-btn" id="soundBtn" title="音效开关">🔊</button>
+    <button class="icon-btn" id="helpBtn" title="玩法说明">?</button>
+    <button class="player-chip" id="playerChip" title="修改昵称">
+      <span class="avatar" id="pAvatar">锁</span>
+      <span class="pc-text"><b id="pName">锁匠</b><small><em id="pPoints">0</em>分 · 胜 <em id="pDefeated">0</em>人</small></span>
+    </button>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button class="tab active" data-view="solo"><span>01</span>个人模式</button>
+  <button class="tab" data-view="arena"><span>02</span>积分擂台</button>
+  <button class="tab" data-view="pk"><span>03</span>PK 对决</button>
+  <button class="tab" data-view="camp"><span>04</span>闯关</button>
+  <button class="tab" data-view="rank"><span>05</span>排行榜</button>
+  <button class="tab" data-view="rules"><span>06</span>规则</button>
+</nav>
+
+<main>
+  <!-- ================= 个人模式 ================= -->
+  <section class="view active" id="view-solo">
+    <div class="grid2">
+      <div class="panel">
+        <div class="panel-head">
+          <div><h2>开一把锁</h2><p class="sub">系统随机生成密码，只靠 A/B 反馈推理。练习不计分，但会留下你的速度纪录。</p></div>
+          <span class="tag">SOLO</span>
+        </div>
+        <div class="row-between" style="align-items:flex-start">
+          <div style="flex:1;min-width:0">
+            <span class="lbl">密码位数</span>
+            <div class="chips" id="soloLen"></div>
+          </div>
+          <div style="text-align:right;flex:none;padding-left:12px">
+            <div class="mono" style="font-size:24px;font-weight:800;color:var(--cyan)" id="soloSpace">720</div>
+            <div style="font-size:9px;color:var(--dim2);letter-spacing:1px">种密码</div>
+          </div>
+        </div>
+        <div class="row-between" style="margin-top:14px">
+          <div><span class="lbl" style="margin:0">允许重复数字</span><span class="fine" style="margin-top:5px">默认不重复；开启后候选空间变大，更难。</span></div>
+          <button class="switch" id="soloRepeat" aria-label="允许重复"><i></i></button>
+        </div>
+        <button class="btn primary wide" id="soloStart" style="margin-top:14px">生成密码 · 开始破解</button>
+        <div id="soloSolve"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div><h2>个人纪录</h2><p class="sub">按位数分别记录最快一次</p></div><span class="tag gold">PB</span></div>
+        <div id="soloPB"></div>
+        <div class="stat-strip" style="grid-template-columns:1fr 1fr;margin-top:12px">
+          <div class="stat"><b id="soloPlays">0</b><small>累计破解</small></div>
+          <div class="stat"><b id="soloAvg">—</b><small>3 位平均</small></div>
+        </div>
+        <p class="fine">在擂台里，你设的锁的“守护时间”就是这次自解的成绩。练得越快，别人越难攻破你。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 积分擂台 ================= -->
+  <section class="view" id="view-arena">
+    <div class="panel">
+      <div class="panel-head">
+        <div><h2>我的擂台</h2><p class="sub">10 个锁位，每上架一把 +1 积分。别人比你快就算失守，你可以决定换不换锁。</p></div>
+        <span class="tag"><b id="myLockCount" style="font-size:13px">0</b> / 10 锁</span>
+      </div>
+      <div class="lock-grid" id="myLockGrid"></div>
+      <div id="myLocksHint"></div>
+      <div id="defenseArea"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div><h2>去攻别人的锁</h2><p class="sub">按 1→10 顺序挑战；每把锁只有一次机会，用时必须比主人短才算赢。</p></div>
+        <span class="tag">模拟对手</span>
+      </div>
+      <div class="opp-grid" id="oppGrid"></div>
+      <div id="oppDetail"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><div><h2>战报</h2><p class="sub">攻守记录与系统提示</p></div><button class="mini-btn" id="clearFeed">清空</button></div>
+      <div id="feed"></div>
+    </div>
+  </section>
+
+  <!-- ================= PK ================= -->
+  <section class="view" id="view-pk">
+    <div class="panel">
+      <div class="panel-head">
+        <div><h2>选对手 · 同题竞速</h2><p class="sub">系统出同一把锁，同时开始；谁先破解谁赢。平局不加分，连胜不清零。</p></div>
+        <span class="tag">DUEL</span>
+      </div>
+      <div class="opp-grid" id="pkOpps"></div>
+      <div class="row-between" style="margin-top:14px;align-items:flex-end">
+        <div><span class="lbl">本局密码位数</span><div class="chips" id="pkLen"></div></div>
+        <button class="btn primary" id="pkStart">发起 PK</button>
+      </div>
+    </div>
+
+    <div class="panel" id="pkStagePanel" hidden>
+      <div class="panel-head"><div><h2 id="pkStageTitle">对决台</h2></div><span class="tag gold">LIVE</span></div>
+      <div class="pk-stage" id="pkStage"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><div><h2>对战战绩</h2><p class="sub">对同一对手连续 10 胜 → 打败玩家 +1</p></div></div>
+      <div id="pkRecord"></div>
+    </div>
+  </section>
+
+  <!-- ================= 闯关 ================= -->
+  <section class="view" id="view-camp">
+    <div class="panel camp-hero">
+      <div class="panel-head">
+        <div><h2>闯关模式 · 9 关</h2><p class="sub">从 2 位到 10 位，一关一把临时密码。破解成功即晋级；不限时间、不限尝试。进度自动保存，今天闯两关就能停，下次接着来。</p></div>
+        <span class="tag gold">CAMPAIGN</span>
+      </div>
+      <div class="camp-stats" id="campStats"></div>
+      <div class="camp-ladder" id="campLadder"></div>
+      <div class="camp-cta" id="campCta"></div>
+      <div class="camp-last" id="campLast"></div>
+      <div id="campSolve"></div>
+      <p class="fine" id="campHint">每次进入关卡都会重新生成临时密码；中途退出不扣进度，下次从当前关继续。</p>
+      <details class="camp-history">
+        <summary>查看闯关记录（每一关的通关时间）</summary>
+        <div id="campHistory"></div>
+      </details>
+      <div style="margin-top:10px;display:flex;justify-content:flex-end">
+        <button class="mini-btn" id="campReset" style="display:none">重置闯关进度</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><div><h2>闯关排行</h2><p class="sub">看谁闯得最远；按通关关数 → 累计用时 → 尝试次数排序</p></div><span class="tag">SEASON 01</span></div>
+      <div id="campRank"></div>
+      <p class="camp-rank-note">排行只统计闯关模式；擂台积分另有一套榜单。</p>
+    </div>
+  </section>
+
+  <!-- ================= 排行榜 ================= -->
+  <section class="view" id="view-rank">
+    <div class="stat-strip" id="rankStats"></div>
+    <div class="grid2">
+      <div class="panel">
+        <div class="panel-head"><div><h2>积分榜</h2><p class="sub">积分 → 打败玩家 → 3 位最快用时</p></div><span class="tag">SEASON 01</span></div>
+        <div id="rankTable"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div><h2>速度纪录</h2><p class="sub">按位数分别统计</p></div></div>
+        <div id="speedList"></div>
+        <div class="panel-head" style="margin-top:16px"><div><h2>征服档案</h2><p class="sub">彻底攻破 / PK 十连胜</p></div></div>
+        <div id="conquests"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 规则 ================= -->
+  <section class="view" id="view-rules">
+    <div class="rules-grid">
+      <div class="rule-panel">
+        <h3>密码与反馈</h3>
+        <dl class="kv">
+          <dt>密码位数</dt><dd>个人 / 擂台 3 ~ 10 位；闯关 2 ~ 10 位；首位允许为 0</dd>
+          <dt>数字重复</dt><dd>默认不重复，可在开锁 / 设锁时开启</dd>
+          <dt>A 反馈</dt><dd>数字和位置都正确</dd>
+          <dt>B 反馈</dt><dd>数字存在但位置不对（按多重集计数，不会重复计同一数字）</dd>
+          <dt>判定精度</dt><dd>计时精确到 0.1 秒；完全相同：攻锁判主人胜，PK 判平</dd>
+        </dl>
+      </div>
+      <div class="rule-panel">
+        <h3>积分怎么来</h3>
+        <ul>
+          <li>上架一把锁 <b>+1</b></li>
+          <li>攻破别人的锁（比主人快）<b>+1</b></li>
+          <li>守住别人的挑战（对方更慢 / 超时）<b>+1</b></li>
+          <li>PK 获胜 <b>+1</b>；PK 输给对手，<b>对手 +1</b></li>
+          <li>PK 平局：双方 <b>0</b> 分，连胜不变</li>
+          <li>攻锁时间相同：按你的规则，<b>主人胜</b>，主人 +1</li>
+          <li>闯关模式独立计成绩，不加擂台积分</li>
+        </ul>
+      </div>
+      <div class="rule-panel">
+        <h3>擂台判定</h3>
+        <ul>
+          <li>攻击者用时 &lt; 主人守护时间 → 攻击者胜，+1，锁标记失守</li>
+          <li>攻击者用时 ≥ 主人时间、超时或放弃 → 主人 +1</li>
+          <li>同一攻击者对同一把锁只能挑战一次，胜负都消耗机会</li>
+          <li>按 1→10 顺序推进；被换出的新锁对攻破它的攻击者锁定，直到他清完原有 10 把</li>
+          <li>连续攻破原有 10 把（10/10 全胜）→ 彻底攻破，打败玩家 +1；中途一败则本世代无法彻底攻破</li>
+        </ul>
+      </div>
+      <div class="rule-panel">
+        <h3>PK 判定</h3>
+        <ul>
+          <li>同一密码、同一规则、同一时刻开始，各自独立破解</li>
+          <li>先完成者胜，胜者 +1，败者 0 分</li>
+          <li>成绩按 0.1 秒比较，完全相同判平局：双方 0 分，连胜不变</li>
+          <li>对同一对手连续 10 胜 → 打败玩家 +1（按人去重）；输一场连胜清零，平局不清零</li>
+          <li>PK 可选 3~8 位，保证一局在几分钟内结束</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="rule-panel">
+      <h3>闯关模式怎么算</h3>
+      <ul>
+        <li>共 9 关：第 1 关 2 位，第 2 关 3 位……第 9 关 10 位，逐关 +1 位</li>
+        <li>每关不限时间、不限猜测次数；破解成功即晋级，没有失败判定</li>
+        <li>每次进入关卡都会 <b>临时生成</b> 一把新密码；退出后这把密码作废，下次重新生成</li>
+        <li>进度自动保存：今天闯过 2 关就停，记录已过的关数和用时，下次从第 3 关继续</li>
+        <li>单独一套闯关排行：先比通关关数，再比累计用时，最后比尝试次数</li>
+      </ul>
+    </div>
+
+    <div class="rule-panel">
+      <h3>两份策划案怎么合并的（实现取舍）</h3>
+      <p style="font-size:11px;color:#b9c6da;line-height:1.7">规则主体采用 Workbuddy 版：严格 10/10、一次机会、换锁锁定、连续十把。引擎部分采用 ChatGPT 版：A/B 多重集反馈、按位数分难度。以下是本版明确的口径：</p>
+      <ul>
+        <li><b>不设提交冷却</b>：两边都面对同样的输入方式，冷却只会拖慢节奏，不影响公平性。</li>
+        <li><b>不提供提示</b>：保持纯推理；解锁过程只给 A/B 反馈。</li>
+        <li><b>换锁 +1</b>：换锁等于重新上架一把新锁，按“每设置一把 +1”执行，代价是要重新自解一次。</li>
+        <li><b>PK 不采用“压制加成”</b>：只保留“连续 10 胜 → 打败玩家 +1”。</li>
+        <li><b>打败玩家按人去重</b>：同一玩家反复被你彻底攻破，人数不重复累加，另记累计次数。</li>
+        <li><b>输一把仍可继续</b>：可以继续挑战余下的锁赚积分，但本世代的“彻底攻破”资格已经失效。</li>
+        <li><b>难度调整</b>：个人 / 擂台 / PK 最低 3 位；闯关从 2 位起步，逐关加长。</li>
+      </ul>
+    </div>
+
+    <div class="rule-panel">
+      <h3>离线版与联机版的差别</h3>
+      <p style="font-size:11px;color:#b9c6da;line-height:1.7">当前是单文件离线版：所有数据存在本机浏览器里，其他玩家由 AI 模拟（带各自的等级、守护时间与换锁判断）。要变成真人对战，至少需要补齐这几件事：</p>
+      <ul>
+        <li>密码只存服务端，客户端永远拿不到明文；A/B 由服务端计算并返回。</li>
+        <li>开始与提交时间由服务端记录，客户端计时只负责显示。</li>
+        <li>以 (攻击者, 锁版本) 唯一约束保证“只能挑战一次”，结算幂等，刷新不能重复加分。</li>
+        <li>换锁产生新版本号，旧锁与历史挑战全部归档，不能覆盖。</li>
+        <li>PK 需要双方就绪事件与统一开赛时间，并处理断线与重连。</li>
+        <li>闯关排行需要服务端存每人的通关关数与用时，才能跨设备同步。</li>
+      </ul>
+    </div>
+
+    <div class="rule-panel">
+      <h3>存档与设置</h3>
+      <div class="profile-line">
+        <span class="lbl" style="margin:0">昵称</span>
+        <input class="name-input" id="nameInput" maxlength="12" placeholder="给自己起个名字">
+        <button class="btn" id="saveName">保存</button>
+      </div>
+      <div class="profile-line">
+        <button class="btn ghost" id="exportSave">导出存档</button>
+        <button class="btn ghost" id="importSave">导入存档</button>
+        <button class="btn danger" id="resetSave">重置全部进度</button>
+        <input type="file" id="importFile" accept=".json,application/json" hidden>
+      </div>
+      <p class="fine">导出的 JSON 是本机存档快照；旧版存档也可以尝试导入，能保留积分、锁与闯关进度。重置会清空积分、锁、战绩与闯关记录。</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>谜锁竞速 · 离线单机版　|　数据保存在本机浏览器</span>
+  <span><span class="dot">●</span> 模拟对手待命 · 规则引擎本地运行</span>
+</footer>
+
+<div class="modal-backdrop" id="modalBackdrop" aria-hidden="true">
+  <div class="modal-card" id="modalCard" role="dialog" aria-modal="true"></div>
+</div>
+<div class="toasts" id="toasts"></div>
+
+<script>
+'use strict';
+/* ============================================================
+   0. 基础工具
+   ============================================================ */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = n => Number(n || 0).toLocaleString('en-US');
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const rnd = () => Math.random();
+const pick = a => a[Math.floor(rnd() * a.length)];
+const nowTs = () => Date.now();
+function shuffle(a) {
+  const b = a.slice();
+  for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; }
+  return b;
+}
+function ft(ms) {
+  if (ms == null || !isFinite(ms)) return '—';
+  const s = Math.max(0, ms) / 1000;
+  if (s < 60) return s.toFixed(1) + 's';
+  const m = Math.floor(s / 60), r = s - m * 60;
+  return m + ':' + r.toFixed(1).padStart(4, '0');
+}
+function ftClock(ms) {
+  const t = Math.max(0, ms || 0) / 1000;
+  const m = Math.floor(t / 60), s = t - m * 60;
+  return String(m).padStart(2, '0') + ':' + s.toFixed(1).padStart(4, '0');
+}
+function tenth(ms) { return Math.round((ms || 0) / 100); }
+function dateStr(ts) { const d = new Date(ts || nowTs()); return (d.getMonth() + 1) + '/' + d.getDate(); }
+function hhmm(ts) { const d = new Date(ts); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+
+let ac = null;
+function sfx(kind) {
+  if (!S || !S.sound) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.connect(g); g.connect(ac.destination);
+    const t = ac.currentTime;
+    const map = { key: [520, .05], bad: [180, .12], win: [660, .22], lose: [220, .18], gold: [780, .26] };
+    const m = map[kind] || map.key;
+    o.type = 'sine'; o.frequency.setValueAtTime(m[0], t);
+    g.gain.setValueAtTime(.055, t);
+    g.gain.exponentialRampToValueAtTime(.0001, t + m[1]);
+    o.start(t); o.stop(t + m[1]);
+    if (kind === 'win' || kind === 'gold') {
+      setTimeout(() => { try { const o2 = ac.createOscillator(), g2 = ac.createGain(); o2.connect(g2); g2.connect(ac.destination); const t2 = ac.currentTime; o2.type = 'sine'; o2.frequency.value = m[0] + 220; g2.gain.setValueAtTime(.045, t2); g2.gain.exponentialRampToValueAtTime(.0001, t2 + .18); o2.start(t2); o2.stop(t2 + .18); } catch (e) {} }, 90);
+    }
+  } catch (e) {}
+}
+function toast(text, kind) {
+  const box = $('#toasts');
+  if (!box) return;
+  const t = document.createElement('div');
+  t.className = 'toast ' + (kind || '');
+  t.textContent = text;
+  box.appendChild(t);
+  setTimeout(() => { t.style.transition = 'opacity .3s,transform .3s'; t.style.opacity = '0'; t.style.transform = 'translateY(5px)'; setTimeout(() => t.remove(), 340); }, 2500);
+  while (box.children.length > 3) box.firstChild.remove();
+}
+
+/* ============================================================
+   1. 数据与状态
+   ============================================================ */
+const STORE_KEY = 'lockracing_v2';
+const NPC_LEN = [3, 3, 4, 4, 5, 5, 6, 7, 8, 9];
+const CAMP_LENS = [2, 3, 4, 5, 6, 7, 8, 9, 10];
+const MBASE = { 2: 9000, 3: 18000, 4: 30000, 5: 48000, 6: 72000, 7: 105000, 8: 145000, 9: 195000, 10: 260000 };
+const TMUL = { '宗师': .58, '高手': .8, '老练': 1.08, '新手': 1.5 };
+
+const ROSTER = [
+  { id: 'k', name: '老K', emoji: '🗝️', tier: '宗师', points: 26, defeated: 3, def: 11, atk: 16, blurb: '3 位速解机器，出手最狠', camp: 9, campMs: 512000, campTries: 64 },
+  { id: 'seven', name: '阿七', emoji: '🐈‍⬛', tier: '高手', points: 19, defeated: 2, def: 8, atk: 12, blurb: '夜猫子，专挑慢锁下手', camp: 7, campMs: 438000, campTries: 58 },
+  { id: 'crow', name: '白鸦', emoji: '🕊️', tier: '高手', points: 16, defeated: 1, def: 6, atk: 9, blurb: '手很稳，很少失手', camp: 6, campMs: 402000, campTries: 55 },
+  { id: 'iron', name: '铁皮', emoji: '🔧', tier: '老练', points: 12, defeated: 1, def: 5, atk: 7, blurb: '手速一般，锁设得结实', camp: 5, campMs: 388000, campTries: 63 },
+  { id: 'moon', name: '小满', emoji: '🌙', tier: '老练', points: 10, defeated: 0, def: 4, atk: 6, blurb: '新人杀手，偏爱 5 位', camp: 4, campMs: 296000, campTries: 47 },
+  { id: 'zhao', name: '老赵', emoji: '🧔', tier: '新手', points: 7, defeated: 0, def: 2, atk: 3, blurb: '刚开张，锁都比较好破', camp: 2, campMs: 180000, campTries: 33 },
+  { id: 'zero', name: '零号', emoji: '🤖', tier: '宗师', points: 23, defeated: 2, def: 9, atk: 14, blurb: '节奏怪，PK 很少输', camp: 8, campMs: 585000, campTries: 74 }
+];
+
+function spaceSize(len, repeat) {
+  if (repeat) return Math.pow(10, len);
+  let p = 1;
+  for (let i = 0; i < len; i++) p *= (10 - i);
+  return p;
+}
+function generateSecret(len, repeat) {
+  if (repeat) {
+    let s = '';
+    for (let i = 0; i < len; i++) s += String(Math.floor(rnd() * 10));
+    return s;
+  }
+  return shuffle('0123456789'.split('')).slice(0, len).join('');
+}
+function evaluate(secret, guess) {
+  let a = 0;
+  const s = [], g = [];
+  for (let i = 0; i < secret.length; i++) {
+    if (secret[i] === guess[i]) a++;
+    else { s.push(secret[i]); g.push(guess[i]); }
+  }
+  const cnt = {};
+  s.forEach(d => cnt[d] = (cnt[d] || 0) + 1);
+  let b = 0;
+  g.forEach(d => { if (cnt[d] > 0) { b++; cnt[d]--; } });
+  return { a, b };
+}
+function jit(a, b) { return a + rnd() * (b - a); }
+function modelMs(len, tier) {
+  return Math.max(2500, Math.round(MBASE[len] * (TMUL[tier] || 1) * jit(.9, 1.12) / 100) * 100);
+}
+function spaceHint(len, repeat) {
+  return num(spaceSize(len, repeat)) + ' 种 · ' + (repeat ? '允许重复' : '不重复') + ' · 首位可 0';
+}
+function bestKey(len, repeat) { return (repeat ? 'r' : 'n') + len; }
+function speedBar(ms) { return ms ? clamp(100 - (ms / 280000) * 100, 8, 100) : 0; }
+function freshMy() { return { results: {}, wins: 0, losses: 0, broken: false, perfect: false }; }
+function makeGen(r) {
+  return NPC_LEN.map((len, i) => ({
+    no: i + 1, len, repeat: false, secret: generateSecret(len, false),
+    ownerMs: modelMs(len, r.tier), version: 1, status: 'active', at: nowTs(),
+    attacks: [], breachedBy: null, sealedFor: [], kept: false, repl: null
+  }));
+}
+function makeOpp(r) {
+  const o = {
+    id: r.id, name: r.name, emoji: r.emoji, tier: r.tier, blurb: r.blurb,
+    points: r.points, defeated: r.defeated, defWins: r.def, atkWins: r.atk,
+    gen: 1, locks: [], my: freshMy(),
+    duel: { wins: 0, losses: 0, draws: 0, si: 0, best: 0, sn: 0 },
+    camp: { cleared: r.camp, totalMs: r.campMs, attempts: r.campTries, updated: nowTs() - (90 - r.camp * 9) * 86400000 },
+    attacksOnMe: [], attackVersions: {}
+  };
+  o.locks = makeGen(r);
+  return o;
+}
+function freshState() {
+  const best = {};
+  for (let i = 3; i <= 10; i++) { best['n' + i] = 0; best['r' + i] = 0; }
+  return {
+    profile: {
+      name: '锁匠', points: 0, defeated: [], breachTotal: 0, best,
+      plays: 0, sum3: 0, count3: 0,
+      atkWin: 0, atkLose: 0, defWin: 0, defLose: 0,
+      pkWins: 0, pkLosses: 0, pkDraws: 0
+    },
+    locks: new Array(10).fill(null),
+    opps: ROSTER.map(makeOpp),
+    decisions: [], conquests: [], feed: [],
+    campaign: { cleared: 0, totalMs: 0, attempts: 0, results: {}, updated: 0, started: 0, lastLevel: 0 },
+    pkSel: 'seven', pkLen: 3, sound: true, seenIntro: false, lastRaid: 0
+  };
+}
+function hydrate(obj) {
+  const base = freshState();
+  if (!obj || typeof obj !== 'object') return base;
+  const s = Object.assign({}, base, obj);
+  s.profile = Object.assign({}, base.profile, obj.profile || {});
+  s.profile.best = Object.assign({}, base.profile.best, (obj.profile && obj.profile.best) || {});
+  s.locks = (Array.isArray(obj.locks) ? obj.locks : []).slice(0, 10);
+  while (s.locks.length < 10) s.locks.push(null);
+  s.decisions = Array.isArray(obj.decisions) ? obj.decisions : [];
+  s.conquests = Array.isArray(obj.conquests) ? obj.conquests : [];
+  s.feed = Array.isArray(obj.feed) ? obj.feed : [];
+  s.campaign = Object.assign({}, base.campaign, obj.campaign || {});
+  s.campaign.results = Object.assign({}, (obj.campaign && obj.campaign.results) || {});
+  s.opps = base.opps.map(b => {
+    const saved = (Array.isArray(obj.opps) ? obj.opps : []).find(o => o && o.id === b.id);
+    if (!saved) return b;
+    const o = Object.assign({}, b, saved);
+    o.my = Object.assign({}, b.my, saved.my || {});
+    o.duel = Object.assign({}, b.duel, saved.duel || {});
+    o.camp = Object.assign({}, b.camp, saved.camp || {});
+    o.locks = (Array.isArray(saved.locks) && saved.locks.length) ? saved.locks : b.locks;
+    o.attacksOnMe = Array.isArray(saved.attacksOnMe) ? saved.attacksOnMe : [];
+    o.attackVersions = Object.assign({}, b.attackVersions, saved.attackVersions || {});
+    return o;
+  });
+  if (!Array.isArray(s.opps) || s.opps.length !== 7) s.opps = base.opps;
+  return s;
+}
+function load() {
+  let raw = null;
+  try { raw = localStorage.getItem(STORE_KEY); } catch (e) { raw = null; }
+  if (!raw) {
+    try { raw = localStorage.getItem('lockracing_v1'); } catch (e) {}
+  }
+  if (!raw) return freshState();
+  try { return hydrate(JSON.parse(raw)); } catch (e) { return freshState(); }
+}
+function save() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {}
+}
+let S = load();
+
+/* ============================================================
+   2. 顶部 / 导航 / 弹窗
+   ============================================================ */
+function renderHeader() {
+  $('#pName').textContent = S.profile.name;
+  $('#pAvatar').textContent = (S.profile.name || '锁').slice(0, 1);
+  $('#pPoints').textContent = num(S.profile.points);
+  $('#pDefeated').textContent = (S.profile.defeated || []).length;
+  $('#soundBtn').textContent = S.sound ? '🔊' : '🔈';
+  $('#soundBtn').style.opacity = S.sound ? '1' : '.5';
+}
+let currentView = 'solo';
+function showView(name) {
+  currentView = name;
+  $$('.tab').forEach(t => t.classList.toggle('active', t.dataset.view === name));
+  $$('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
+  if (name === 'arena') { renderArena(); maybeRaidOnEnter(); }
+  if (name === 'pk') renderPK();
+  if (name === 'camp') { renderCampaign(); renderCampRank(); }
+  if (name === 'rank') renderRank();
+  if (name === 'rules') syncSettings();
+  window.scrollTo({ top: 0, behavior: 'auto' });
+}
+$$('.tab').forEach(t => { t.onclick = () => showView(t.dataset.view); });
+
+function openModal(html, opt) {
+  const back = $('#modalBackdrop'), card = $('#modalCard');
+  card.innerHTML = html;
+  back.classList.add('show');
+  back.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+  back.dataset.lock = (opt && opt.lock) ? '1' : '0';
+  if (opt && opt.onMount) opt.onMount(card);
+  const closeBtn = $('.x', card);
+  if (closeBtn) closeBtn.onclick = () => { if (back.dataset.lock !== '1') closeModal(); };
+  return card;
+}
+function closeModal() {
+  const back = $('#modalBackdrop');
+  back.classList.remove('show');
+  back.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+  $('#modalCard').innerHTML = '';
+}
+$('#modalBackdrop').addEventListener('click', e => {
+  if (e.target.id === 'modalBackdrop' && e.currentTarget.dataset.lock !== '1') closeModal();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && $('#modalBackdrop').classList.contains('show') && $('#modalBackdrop').dataset.lock !== '1') closeModal();
+});
+$('#helpBtn').onclick = () => introModal();
+$('#soundBtn').onclick = () => { S.sound = !S.sound; save(); renderHeader(); if (S.sound) sfx('key'); };
+
+function renameModal() {
+  const card = openModal(`
+    <div class="modal-head"><div><h2>改个名字</h2><p class="sub">最多 12 个字，会显示在排行榜和战报里</p></div><button class="x">✕</button></div>
+    <input class="name-input" id="renameInput" maxlength="12" value="${esc(S.profile.name)}" style="width:100%">
+    <div style="display:flex;gap:8px;margin-top:14px"><button class="btn primary" id="renameOk" style="flex:1">保存</button><button class="btn ghost" id="renameCancel">取消</button></div>
+  `, { onMount: c => {
+    const inp = $('#renameInput', c);
+    const ok = () => {
+      const v = inp.value.trim().slice(0, 12);
+      if (!v) { toast('名字不能为空', 'bad'); return; }
+      S.profile.name = v; save(); renderHeader(); renderRank(); renderPK(); renderCampRank(); closeModal(); toast('名字已更新', 'good');
+    };
+    $('#renameOk', c).onclick = ok;
+    $('#renameCancel', c).onclick = closeModal;
+    inp.onkeydown = e => { if (e.key === 'Enter') ok(); };
+    setTimeout(() => inp.focus(), 50);
+  }});
+}
+$('#playerChip').onclick = renameModal;
+
+function introModal() {
+  const card = openModal(`
+    <div class="modal-head"><div><h2>谜锁竞速 · 四种玩法</h2><p class="sub">A/B 反馈推理，用时短的人赢。个人 / 擂台 3~10 位，闯关 2~10 位，只在本机运行。</p></div><button class="x">✕</button></div>
+    <div style="display:grid;gap:9px">
+      <div class="rule-panel" style="margin:0"><h3>① 个人模式</h3><p>自己解开系统出的锁，练手、刷个人纪录，不计分。最低 3 位。</p></div>
+      <div class="rule-panel" style="margin:0"><h3>② 积分擂台</h3><p>设满 10 把锁，每把 +1 积分。去攻别人的锁，比主人快就赢；同一把锁只有一次机会，10/10 全胜才算彻底攻破。</p></div>
+      <div class="rule-panel" style="margin:0"><h3>③ PK 对决</h3><p>选一个对手，同一把锁同时开解，先完成者 +1。对同一对手十连胜，打败玩家 +1。</p></div>
+      <div class="rule-panel" style="margin:0"><h3>④ 闯关模式</h3><p>从 2 位到 10 位共 9 关，一关一把临时密码。过了就晋级，进度自动保存，随时可以下次接着闯。</p></div>
+    </div>
+    <p class="fine" style="margin-top:12px">离线单机版：其余玩家由 AI 模拟，密码、计时、结算都在你的浏览器里完成。刷新不会丢进度。</p>
+    <button class="btn primary wide" id="introGo" style="margin-top:12px">开始</button>
+  `, { onMount: c => {
+    $('#introGo', c).onclick = () => { S.seenIntro = true; save(); closeModal(); sfx('gold'); };
+  }});
+  const x = $('.x', card);
+  if (x) x.onclick = () => { S.seenIntro = true; save(); closeModal(); };
+}
+
+/* ============================================================
+   3. 解题台
+   ============================================================ */
+function mountSolve(host, cfg) {
+  const len = cfg.len, repeat = !!cfg.repeat, secret = cfg.secret;
+  const startedAt = performance.now();
+  let done = false, stopped = false, tries = 0, timer = null;
+  const history = [];
+  const touch = (navigator.maxTouchPoints || 0) > 0 || window.innerWidth <= 720;
+
+  const targetRow = cfg.targetMs ? `
+    <div class="target-row">
+      <div class="target-top">
+        <span>${esc(cfg.targetLabel || '目标用时')} <b>${ft(cfg.targetMs)}</b></span>
+        <span class="left">还剩 ${ft(cfg.targetMs)}</span>
+      </div>
+      <div class="target-bar"><i></i></div>
+    </div>` : '';
+
+  host.innerHTML = `
+    <div class="solve${touch ? ' touch' : ''}">
+      <div class="solve-head">
+        <div><div class="solve-title">${esc(cfg.title || '破解密码')}</div><div class="solve-sub">${esc(cfg.sub || spaceHint(len, repeat))}</div></div>
+        <div class="timer"><b class="t-clock">00:00.0</b><small>用时</small></div>
+      </div>
+      ${targetRow}
+      <div class="digits">
+        ${Array.from({ length: len }).map((_, i) => `<input class="digit" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="第 ${i + 1} 位">`).join('')}
+      </div>
+      <div class="keypad" aria-label="数字键盘">
+        ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button type="button" data-k="${n}">${n}</button>`).join('')}
+        <button type="button" data-k="del" aria-label="退格">←</button>
+        <button type="button" data-k="0">0</button>
+        <button type="button" data-k="ok" class="ok" aria-label="提交">✓</button>
+      </div>
+      <div class="solve-actions">
+        <button class="btn primary" data-act="submit">提交猜测</button>
+        <button class="btn ghost" data-act="clear">清空</button>
+        ${cfg.allowQuit ? `<button class="btn ghost" data-act="quit">${esc(cfg.quitLabel || '放弃')}</button>` : ''}
+      </div>
+      <div class="solve-legend"><span><i class="a"></i>A 数字与位置都对</span><span><i class="b"></i>B 数字对但位置错</span></div>
+      <div class="solve-foot"><span>空间 <b class="t-space">${num(spaceSize(len, repeat))}</b></span><span>尝试 <b class="t-tries">0</b></span></div>
+      <div class="attempts"></div>
+    </div>`;
+  const box = $('.solve', host);
+  const clockEl = $('.t-clock', host);
+  const inputs = $$('.digit', host);
+  const triesEl = $('.t-tries', host);
+  const leftEl = $('.left', host);
+  const barEl = $('.target-bar', host);
+  const barFill = barEl ? $('i', barEl) : null;
+  const attemptsEl = $('.attempts', host);
+
+  function readCode() { return inputs.map(i => i.value || '').join(''); }
+  function clearInputs() { inputs.forEach(i => { i.value = ''; i.classList.remove('filled'); }); }
+  function setCode(code) {
+    for (let i = 0; i < len; i++) {
+      inputs[i].value = code[i] || '';
+      inputs[i].classList.toggle('filled', !!code[i]);
+    }
+    if (inputs[Math.min(code.length, len - 1)]) inputs[Math.min(code.length, len - 1)].focus();
+  }
+  function paint() {
+    const el = performance.now() - startedAt;
+    clockEl.textContent = ftClock(el);
+    if (cfg.targetMs) {
+      const left = cfg.targetMs - el;
+      barFill.style.width = clamp(el / cfg.targetMs * 100, 0, 100) + '%';
+      if (left <= 0) {
+        leftEl.textContent = '已超出';
+        leftEl.className = 'left warn';
+        barEl.classList.add('hot');
+        if (!done) fail('timeout');
+      } else {
+        leftEl.textContent = '还剩 ' + ft(left);
+        if (left < 8000) { leftEl.className = 'left warn'; barEl.classList.add('hot'); }
+      }
+    }
+  }
+  function stop() { stopped = true; if (timer) { clearInterval(timer); timer = null; } }
+  function fail(reason) {
+    if (done) return;
+    done = true; stop();
+    inputs.forEach(i => i.disabled = true);
+    box.style.filter = 'grayscale(.35)';
+    sfx('lose');
+    if (cfg.onFail) cfg.onFail(performance.now() - startedAt, reason);
+  }
+  function renderAttempt(item) {
+    const row = document.createElement('div');
+    row.className = 'attempt';
+    const pegs = [];
+    for (let i = 0; i < item.a; i++) pegs.push('<span class="peg a"></span>');
+    for (let i = 0; i < item.b; i++) pegs.push('<span class="peg b"></span>');
+    for (let i = 0; i < len - item.a - item.b; i++) pegs.push('<span class="peg"></span>');
+    row.innerHTML = `<span class="attempt-code">${item.code.split('').join(' ')}</span>
+      <span class="pegs">${pegs.join('')}</span>
+      <span class="attempt-meta"><b>${item.a}A${item.b}B</b><br>${ft(item.ms)}</span>`;
+    attemptsEl.insertBefore(row, attemptsEl.firstChild);
+  }
+  function shake() {
+    box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake'); sfx('bad');
+  }
+  function submit() {
+    if (done) return;
+    const code = readCode();
+    if (code.length !== len) { toast('每一位都要填满', 'bad'); shake(); return; }
+    if (!repeat && new Set(code).size !== len) { toast('当前规则不允许重复数字', 'bad'); shake(); return; }
+    const ms = performance.now() - startedAt;
+    const fb = evaluate(secret, code);
+    tries++;
+    triesEl.textContent = tries;
+    history.push({ code, a: fb.a, b: fb.b, ms });
+    renderAttempt({ code, a: fb.a, b: fb.b, ms });
+    if (cfg.onGuess) cfg.onGuess(tries);
+    if (fb.a === len) {
+      done = true; stop();
+      clockEl.textContent = ftClock(ms);
+      clockEl.style.color = 'var(--green)';
+      inputs.forEach(i => i.disabled = true);
+      box.classList.add('done');
+      box.style.filter = '';
+      $('.solve-actions', host).innerHTML = '';
+      const note = document.createElement('div');
+      note.className = 'solve-note';
+      note.style.borderLeftColor = 'var(--green)';
+      note.style.background = 'rgba(87,224,164,.08)';
+      note.style.color = '#c9ffe7';
+      note.innerHTML = `<strong>破解成功</strong> · ${ft(ms)} · ${tries} 次尝试`;
+      box.appendChild(note);
+      sfx('win');
+      if (cfg.onSolve) cfg.onSolve(ms, tries);
+      return;
+    }
+    sfx('key');
+    clearInputs();
+    if (!touch) inputs[0].focus();
+  }
+  inputs.forEach((inp, i) => {
+    inp.addEventListener('input', () => {
+      const v = inp.value.replace(/\D/g, '');
+      inp.value = v.slice(-1);
+      inp.classList.toggle('filled', !!inp.value);
+      if (inp.value) {
+        sfx('key');
+        if (i < len - 1) inputs[i + 1].focus();
+      }
+    });
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); submit(); }
+      else if (e.key === 'Backspace' && !inp.value && i > 0) { e.preventDefault(); inputs[i - 1].focus(); inputs[i - 1].value = ''; inputs[i - 1].classList.remove('filled'); }
+      else if (e.key === 'ArrowLeft' && i > 0) { e.preventDefault(); inputs[i - 1].focus(); }
+      else if (e.key === 'ArrowRight' && i < len - 1) { e.preventDefault(); inputs[i + 1].focus(); }
+    });
+  });
+  $('.digits', host).addEventListener('paste', e => {
+    e.preventDefault();
+    const txt = (e.clipboardData || window.clipboardData).getData('text') || '';
+    const digits = txt.replace(/\D/g, '').slice(0, len);
+    if (digits) setCode(digits);
+  });
+  $$('.keypad button', host).forEach(b => {
+    b.onclick = () => {
+      if (done) return;
+      const k = b.dataset.k;
+      if (k === 'ok') { submit(); return; }
+      if (k === 'del') {
+        for (let i = len - 1; i >= 0; i--) {
+          if (inputs[i].value) { inputs[i].value = ''; inputs[i].classList.remove('filled'); sfx('key'); return; }
+        }
+        return;
+      }
+      const idx = inputs.findIndex(i => !i.value);
+      if (idx < 0) { shake(); return; }
+      inputs[idx].value = k;
+      inputs[idx].classList.add('filled');
+      sfx('key');
+      if (!touch && idx < len - 1) inputs[idx + 1].focus();
+    };
+  });
+  $('[data-act="submit"]', host).onclick = submit;
+  $('[data-act="clear"]', host).onclick = () => { if (!done) { clearInputs(); inputs[0].focus(); } };
+  const quitBtn = $('[data-act="quit"]', host);
+  if (quitBtn) quitBtn.onclick = () => {
+    if (!quitBtn.dataset.armed) {
+      quitBtn.dataset.armed = '1';
+      quitBtn.textContent = '再点一次确认放弃';
+      quitBtn.style.color = 'var(--red)';
+      setTimeout(() => { if (quitBtn.isConnected) { quitBtn.dataset.armed = ''; quitBtn.textContent = cfg.quitLabel || '放弃'; quitBtn.style.color = ''; } }, 2600);
+    } else {
+      done = true; stop(); inputs.forEach(i => i.disabled = true);
+      if (cfg.onQuit) cfg.onQuit(performance.now() - startedAt);
+    }
+  };
+  timer = setInterval(paint, 60);
+  paint();
+  setTimeout(() => inputs[0] && inputs[0].focus(), 60);
+  return { stop, elapsed: () => performance.now() - startedAt, isDone: () => done };
+}
+
+/* ============================================================
+   4. 个人模式
+   ============================================================ */
+let soloLen = 3, soloRepeat = false;
+function renderSoloConfig() {
+  $('#soloLen').innerHTML = [3, 4, 5, 6, 7, 8, 9, 10].map(v => `<button class="chip${v === soloLen ? ' on' : ''}" data-v="${v}">${v}</button>`).join('');
+  $$('#soloLen .chip').forEach(b => { b.onclick = () => { soloLen = Number(b.dataset.v); renderSoloConfig(); }; });
+  $('#soloSpace').textContent = num(spaceSize(soloLen, soloRepeat));
+  $('#soloRepeat').classList.toggle('on', soloRepeat);
+}
+$('#soloRepeat').onclick = () => { soloRepeat = !soloRepeat; renderSoloConfig(); };
+$('#soloStart').onclick = () => {
+  const host = $('#soloSolve');
+  const len = soloLen, repeat = soloRepeat;
+  const secret = generateSecret(len, repeat);
+  host.innerHTML = '';
+  mountSolve(host, {
+    len, repeat, secret,
+    title: '个人挑战 · ' + len + ' 位',
+    sub: spaceHint(len, repeat),
+    allowQuit: true,
+    quitLabel: '结束本次',
+    onQuit: () => { host.innerHTML = '<p class="fine">已结束本次挑战，没有记录成绩。</p>'; },
+    onSolve: (ms, tries) => {
+      const key = bestKey(len, repeat);
+      const prev = S.profile.best[key];
+      const isPB = !prev || ms < prev;
+      if (isPB) S.profile.best[key] = ms;
+      S.profile.plays = (S.profile.plays || 0) + 1;
+      if (len === 3 && !repeat) { S.profile.sum3 = (S.profile.sum3 || 0) + ms; S.profile.count3 = (S.profile.count3 || 0) + 1; }
+      save(); renderHeader(); renderSoloPB();
+      toast((isPB ? '新纪录！' : '完成') + ' ' + len + ' 位 · ' + ft(ms) + ' · ' + tries + ' 次', isPB ? 'gold' : 'good');
+      if (isPB) sfx('gold');
+    }
+  });
+  if (window.innerWidth <= 900) requestAnimationFrame(() => host.scrollIntoView({ block: 'start' }));
+};
+function renderSoloPB() {
+  const rows = [];
+  for (let len = 3; len <= 10; len++) {
+    const n = S.profile.best['n' + len], r = S.profile.best['r' + len];
+    rows.push(`<tr><td><b class="mono">${len}</b> 位</td><td class="num">${n ? ft(n) : '—'}</td><td class="num" style="color:var(--purple)">${r ? ft(r) : '—'}</td></tr>`);
+  }
+  $('#soloPB').innerHTML = `<table class="table"><thead><tr><th>位数</th><th>不重复</th><th>允许重复</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
+  $('#soloPlays').textContent = num(S.profile.plays);
+  $('#soloAvg').textContent = S.profile.count3 ? ft(S.profile.sum3 / S.profile.count3) : '—';
+}
+
+/* ============================================================
+   5. 擂台 · 我的锁
+   ============================================================ */
+function addPoints(n) {
+  S.profile.points = Math.max(0, (S.profile.points || 0) + n);
+  save(); renderHeader();
+}
+function log(kind, text, sub) {
+  S.feed.unshift({ ts: nowTs(), kind: kind || 'info', text, sub: sub || '' });
+  S.feed = S.feed.slice(0, 80);
+  save(); renderFeed();
+}
+function renderFeed() {
+  const host = $('#feed');
+  if (!host) return;
+  if (!S.feed.length) { host.innerHTML = '<div class="feed-empty">还没有战报。去攻一把锁，或者等对手上门。</div>'; return; }
+  host.innerHTML = S.feed.slice(0, 12).map(f => `
+    <div class="feed-item ${esc(f.kind)}">
+      <i></i><div>${f.text}${f.sub ? '<br><span style="color:var(--dim2)">' + f.sub + '</span>' : ''}</div>
+      <time>${hhmm(f.ts)}</time>
+    </div>`).join('');
+}
+$('#clearFeed').onclick = () => { S.feed = []; save(); renderFeed(); };
+
+function renderMyLocks() {
+  const host = $('#myLockGrid');
+  host.innerHTML = S.locks.map((l, i) => {
+    const no = i + 1;
+    if (!l) return `<button class="lock-slot empty" data-build="${no}"><span class="plus">＋</span><span>建立第 ${no} 号锁</span></button>`;
+    const breached = l.status === 'breached';
+    return `<button class="lock-slot ${breached ? 'breached' : ''}" data-info="${no}">
+      <div class="ls-top"><span>${String(no).padStart(2, '0')} 号</span><span class="ls-flag ${breached ? 'bad' : 'ok'}">${breached ? '失守' : '守备中'}</span></div>
+      <div class="ls-time">${ft(l.ownerMs)}</div>
+      <div class="ls-meta">${l.len} 位${l.repl ? ' · v' + l.repl.v : ''}${l.kept ? ' · 已保留' : ''}</div>
+    </button>`;
+  }).join('');
+  $$('[data-build]', host).forEach(b => { b.onclick = () => openBuild(Number(b.dataset.build)); });
+  $$('[data-info]', host).forEach(b => { b.onclick = () => openLockInfo(Number(b.dataset.info)); });
+  $('#myLockCount').textContent = S.locks.filter(Boolean).length;
+  const cnt = S.locks.filter(Boolean).length;
+  $('#myLocksHint').innerHTML = cnt === 0
+    ? '<p class="fine">还没有锁。点任意空的锁位，选一个你有把握的位数，解出来就能上架，积分 +1。建议从 3 位开始。</p>'
+    : (cnt < 10 ? '<p class="fine">还差 ' + (10 - cnt) + ' 把就满 10 把。每把都会成为别人的攻击目标，也会给你 +1 积分。</p>' : '');
+}
+function openLockInfo(no) {
+  const l = S.locks[no - 1];
+  if (!l) return;
+  const attacks = (l.attacks || []).slice(-8).reverse();
+  openModal(`
+    <div class="modal-head"><div><h2>第 ${no} 号锁</h2><p class="sub">${l.len} 位 · 守护 ${ft(l.ownerMs)} · v${l.version || 1}</p></div><button class="x">✕</button></div>
+    <dl class="kv">
+      <dt>状态</dt><dd>${l.status === 'breached' ? '<span style="color:var(--red)">已失守</span>' : '<span style="color:var(--green)">守备中</span>'}${l.kept ? ' · 已选择保留' : ''}</dd>
+      <dt>锁定对手</dt><dd>${(l.sealedFor || []).length ? (l.sealedFor || []).map(id => { const o = S.opps.find(x => x.id === id); return o ? o.name : id; }).join('、') : '—'}</dd>
+    </dl>
+    <h3 style="font-size:12px;color:var(--gold2);margin:14px 0 8px">挑战记录</h3>
+    ${attacks.length ? attacks.map(a => `<div class="feed-item ${a.win ? 'lose' : 'win'}"><i></i><div>${esc(a.name || '')} ${a.win ? '攻破' : '未能攻破'} · ${ft(a.ms)}</div><time>${hhmm(a.ts)}</time></div>`).join('') : '<p class="fine">还没有人来挑战这把锁。</p>'}
+  `);
+}
+/* ---- 建锁 ---- */
+function openBuild(no) {
+  if (S.locks[no - 1]) return;
+  let bLen = 3, bRep = false;
+  const card = openModal(`
+    <div class="modal-head"><div><h2>建立第 ${no} 号锁</h2><p class="sub">先选位数，系统生成密码，你自解一遍；这一遍就是守护时间。</p></div></div>
+    <div id="buildSetup">
+      <div class="row-between"><span class="lbl" style="margin:0">密码位数</span><b class="mono" id="buildSpace" style="color:var(--cyan)"></b></div>
+      <div class="chips" id="buildLen" style="margin-top:8px"></div>
+      <div class="row-between" style="margin-top:14px">
+        <div><span class="lbl" style="margin:0">允许重复数字</span><span class="fine" style="margin-top:4px">开启后更难被推理</span></div>
+        <button class="switch" id="buildRep"><i></i></button>
+      </div>
+      <button class="btn primary wide" id="buildStart" style="margin-top:14px">生成密码 · 开始自解</button>
+      <button class="btn ghost wide" id="buildCancel" style="margin-top:7px">取消</button>
+    </div>
+    <div id="buildSolve"></div>
+  `, { lock: true, onMount: c => {
+    const paint = () => {
+      $('#buildLen', c).innerHTML = [3, 4, 5, 6, 7, 8, 9, 10].map(v => `<button class="chip${v === bLen ? ' on' : ''}" data-v="${v}">${v}</button>`).join('');
+      $$('#buildLen .chip', c).forEach(b => { b.onclick = () => { bLen = Number(b.dataset.v); paint(); }; });
+      $('#buildSpace', c).textContent = num(spaceSize(bLen, bRep)) + ' 种';
+      $('#buildRep', c).classList.toggle('on', bRep);
+    };
+    paint();
+    $('#buildRep', c).onclick = () => { bRep = !bRep; paint(); };
+    $('#buildCancel', c).onclick = () => { closeModal(); toast('已取消建锁', ''); };
+    $('#buildStart', c).onclick = () => {
+      const secret = generateSecret(bLen, bRep);
+      $('#buildSetup', c).style.display = 'none';
+      mountSolve($('#buildSolve', c), {
+        len: bLen, repeat: bRep, secret,
+        title: '自解新锁 · ' + bLen + ' 位',
+        sub: '这一遍的时间就是新锁的守护时间',
+        allowQuit: true, quitLabel: '取消建锁',
+        onQuit: () => { closeModal(); toast('已取消建锁', ''); },
+        onSolve: (ms, tries) => {
+          S.locks[no - 1] = {
+            no, len: bLen, repeat: bRep, secret, ownerMs: ms, version: 1, status: 'active',
+            at: nowTs(), attacks: [], breachedBy: null, sealedFor: [], kept: false, repl: null
+          };
+          addPoints(1);
+          save();
+          log('gold', `你上架了第 ${no} 号锁 · ${bLen} 位 · 守护 <b>${ft(ms)}</b>`, `自解 ${tries} 次 · 建锁 +1 积分`);
+          closeModal(); renderArena(); renderHeader();
+          toast('第 ' + no + ' 号锁已上架 · 积分 +1', 'gold');
+          if (rnd() < .35) setTimeout(() => tryRaid(true), 900);
+        }
+      });
+    };
+  }});
+}
+/* ---- 防守 ---- */
+function renderDefense() {
+  const host = $('#defenseArea');
+  if (!S.decisions.length) { host.innerHTML = ''; return; }
+  host.innerHTML = S.decisions.map(d => {
+    const npc = S.opps.find(o => o.id === d.npcId);
+    const lock = S.locks[d.no - 1];
+    if (!npc || !lock) return '';
+    return `<div class="alert-card">
+      <h3>⚠ 你的 ${d.no} 号锁失守</h3>
+      <p>${esc(npc.name)} 用 <b>${ft(d.npcMs)}</b> 攻破了你 <b>${ft(lock.ownerMs)}</b> 的锁，快 ${ft(lock.ownerMs - d.npcMs)}。</p>
+      <p style="color:var(--dim)">换新锁：重新自解一次，积分 +1，新锁对 ${esc(npc.name)} 锁定；保留：省时间，但失守标记会一直挂着。</p>
+      <div class="acts">
+        <button class="btn primary" data-rep="${esc(d.id)}">换新锁（重新自解）</button>
+        <button class="btn ghost" data-keep="${esc(d.id)}">保留旧锁</button>
+      </div>
+    </div>`;
+  }).join('');
+  $$('[data-rep]', host).forEach(b => { b.onclick = () => openReplace(b.dataset.rep); });
+  $$('[data-keep]', host).forEach(b => {
+    b.onclick = () => {
+      const d = S.decisions.find(x => x.id === b.dataset.keep);
+      if (!d) return;
+      S.decisions = S.decisions.filter(x => x.id !== d.id);
+      const lock = S.locks[d.no - 1];
+      if (lock) { lock.kept = true; lock.breachedBy = null; }
+      save(); log('info', `你保留了 ${d.no} 号锁`, '失守标记继续公示 · 该锁不再接受新挑战');
+      renderArena(); toast('已保留旧锁', '');
+    };
+  });
+}
+function openReplace(decId) {
+  const d = S.decisions.find(x => x.id === decId);
+  if (!d) return;
+  const lock = S.locks[d.no - 1];
+  const npc = S.opps.find(o => o.id === d.npcId);
+  if (!lock) return;
+  const secret = generateSecret(lock.len, lock.repeat);
+  openModal(`
+    <div class="modal-head"><div><h2>换第 ${d.no} 号锁</h2><p class="sub">${lock.len} 位 · 新锁会替换旧密码，重新记录守护时间</p></div></div>
+    <div class="solve-note" style="margin:0 0 12px">这一把新锁会对 ${esc(npc ? npc.name : '该对手')} 锁定：他必须先攻破你其余的原有锁，才能碰它。</div>
+    <div id="replaceHost"></div>
+  `, { lock: true, onMount: c => {
+    mountSolve($('#replaceHost', c), {
+      len: lock.len, repeat: lock.repeat, secret,
+      title: '自解新锁',
+      sub: '这一遍的时间就是新的守护时间',
+      allowQuit: true, quitLabel: '暂不换锁',
+      onQuit: () => { closeModal(); toast('保持了旧锁', ''); },
+      onSolve: (ms) => {
+        lock.secret = secret;
+        lock.ownerMs = ms;
+        lock.version = (lock.version || 1) + 1;
+        lock.status = 'active';
+        lock.breachedBy = null;
+        lock.kept = false;
+        lock.sealedFor = (lock.sealedFor || []).concat(npc ? [npc.id] : []);
+        S.decisions = S.decisions.filter(x => x.id !== decId);
+        addPoints(1);
+        save();
+        log('gold', `第 ${d.no} 号锁已更换 · 新守护 <b>${ft(ms)}</b>`, `v${lock.version} · 换锁 +1 积分 · 对 ${npc ? npc.name : '对手'} 锁定`);
+        setTimeout(() => { closeModal(); renderArena(); renderHeader(); toast('换锁完成 · 积分 +1', 'gold'); }, 180);
+      }
+    });
+  }});
+}
+function tryRaid(force) {
+  if (S.decisions.length) return false;
+  if (!S.locks.some(Boolean)) return false;
+  if (!force) {
+    if ($('#modalBackdrop').classList.contains('show')) return false;
+    if (nowTs() - (S.lastRaid || 0) < 45000) return false;
+    if (rnd() > .5) return false;
+  }
+  const npcs = S.opps.slice();
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const npc = pick(npcs);
+    const idxs = [];
+    for (let i = 0; i < 10; i++) {
+      const l = S.locks[i];
+      if (!l) continue;
+      if (l.status === 'breached') continue;
+      const ver = l.version || 1;
+      const av = (npc.attackVersions || {})[i + 1];
+      const legacy = (npc.attacksOnMe || []).includes(i + 1);
+      const sealed = (l.sealedFor || []).includes(npc.id) && ver > 1;
+      if (av === ver) continue;
+      if (legacy && !sealed) continue;
+      if (sealed) {
+        const others = Object.keys(npc.attackVersions || {}).filter(k => Number(k) !== i + 1).length;
+        if (others < 9) continue;
+      }
+      idxs.push(i);
+    }
+    if (!idxs.length) continue;
+    const idx = pick(idxs);
+    const lock = S.locks[idx];
+    const npcMs = modelMs(lock.len, npc.tier);
+    npc.attacksOnMe = (npc.attacksOnMe || []).concat([idx + 1]);
+    npc.attackVersions = Object.assign({}, npc.attackVersions || {}, { [idx + 1]: lock.version || 1 });
+    S.lastRaid = nowTs();
+    if (tenth(npcMs) < tenth(lock.ownerMs)) {
+      lock.status = 'breached';
+      lock.breachedBy = npc.id;
+      lock.attacks = (lock.attacks || []).concat([{ npcId: npc.id, name: npc.name, ms: npcMs, win: true, ts: nowTs() }]);
+      npc.points = (npc.points || 0) + 1;
+      npc.atkWins = (npc.atkWins || 0) + 1;
+      S.decisions.push({ id: 'd' + nowTs() + Math.floor(rnd() * 999), no: idx + 1, npcId: npc.id, npcMs, ts: nowTs() });
+      S.profile.defLose = (S.profile.defLose || 0) + 1;
+      save();
+      log('lose', `<b>${esc(npc.name)}</b> 攻破了你的 ${idx + 1} 号锁`, `他 ${ft(npcMs)} vs 你 ${ft(lock.ownerMs)} · 他积分 +1`);
+      toast('你的 ' + (idx + 1) + ' 号锁被 ' + npc.name + ' 攻破，去决定换不换锁', 'bad');
+      renderArena(); renderHeader();
+      return true;
+    } else {
+      lock.attacks = (lock.attacks || []).concat([{ npcId: npc.id, name: npc.name, ms: npcMs, win: false, ts: nowTs() }]);
+      S.profile.defWin = (S.profile.defWin || 0) + 1;
+      addPoints(1);
+      save();
+      log('win', `你守住了 ${idx + 1} 号锁`, `${esc(npc.name)} 用了 ${ft(npcMs)}，比你慢 · 防守 +1 积分`);
+      toast('防守成功 · 积分 +1', 'good');
+      renderArena(); renderHeader();
+      return true;
+    }
+  }
+  return false;
+}
+function maybeRaidOnEnter() {
+  if (!S.decisions.length && nowTs() - (S.lastRaid || 0) > 45000 && rnd() < .45) setTimeout(() => tryRaid(true), 600);
+}
+
+/* ============================================================
+   6. 擂台 · 攻别人的锁
+   ============================================================ */
+let openOppId = null;
+function nextAttack(op) {
+  for (let i = 1; i <= 10; i++) if (!op.my.results[i]) return i;
+  return 0;
+}
+function resultCount(op) { return Object.keys(op.my.results || {}).length; }
+function renderArena() {
+  renderMyLocks(); renderDefense(); renderOppGrid(); renderOppDetail(); renderFeed();
+}
+function renderOppGrid() {
+  const host = $('#oppGrid');
+  host.innerHTML = '';
+  S.opps.forEach(op => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'opp-card' + (openOppId === op.id ? ' on' : '');
+    const dots = Array.from({ length: 10 }).map((_, i) => {
+      const r = op.my.results[i + 1];
+      const lock = op.locks[i];
+      let cls = '';
+      if (r) cls = r.win ? 'win' : 'lose';
+      else if (lock && lock.repl) cls = 'repl';
+      return `<i class="${cls}"></i>`;
+    }).join('');
+    btn.innerHTML = `
+      <span class="opp-ava">${op.emoji}</span>
+      <div class="opp-main">
+        <div class="opp-name">${esc(op.name)}<span class="opp-tier">${op.tier}</span></div>
+        <div class="opp-sub">${esc(op.blurb)}</div>
+        <div class="opp-meta"><span>积分 <b>${op.points}</b></span><span>打败 <b>${op.defeated}</b></span><span>${resultCount(op)}/10</span></div>
+        <div class="dots">${dots}</div>
+      </div>`;
+    btn.onclick = () => { openOppId = (openOppId === op.id ? null : op.id); renderOppGrid(); renderOppDetail(); };
+    host.appendChild(btn);
+  });
+}
+function renderOppDetail() {
+  const host = $('#oppDetail');
+  const op = S.opps.find(o => o.id === openOppId);
+  if (!op) { host.innerHTML = ''; return; }
+  const next = nextAttack(op);
+  const wins = Object.keys(op.my.results).filter(k => op.my.results[k].win).length;
+  const losses = Object.keys(op.my.results).filter(k => !op.my.results[k].win).length;
+  const allDone = resultCount(op) >= 10;
+  const rows = op.locks.map(lock => {
+    const r = op.my.results[lock.no];
+    let state = '', act = '';
+    if (r) {
+      state = r.win ? '<span class="state win">已攻破</span>' : '<span class="state lose">防守成功</span>';
+    } else if (lock.no === next) {
+      state = '<span class="state ready">可挑战</span>';
+      act = `<button class="btn primary" data-atk="${lock.no}" style="padding:6px 10px;font-size:10.5px">挑战</button>`;
+    } else if (next && lock.no > next) {
+      state = '<span class="state wait">待解锁</span>';
+    } else {
+      state = '<span class="state wait">—</span>';
+    }
+    const repl = lock.repl ? `<small class="purple">已换新锁 v${lock.repl.v} · 守护 ${ft(lock.repl.ownerMs)} · 对你锁定</small>` : '';
+    return `<div class="lock-row ${lock.no === next && !r ? 'next' : ''}">
+      <div class="n">NO<b>${String(lock.no).padStart(2, '0')}</b></div>
+      <div class="body"><b>${lock.len} 位 · 守护 ${ft(lock.ownerMs)}</b>${repl}<small>${r ? '你的用时 ' + ft(r.ms) + (r.quit ? ' · 放弃' : '') : '密码不公开，只能现场解'}</small></div>
+      <div>${state}</div>
+      <div>${act}</div>
+    </div>`;
+  }).join('');
+  host.innerHTML = `
+    <div class="opp-detail">
+      <div class="od-head">
+        <div class="who"><span class="opp-ava">${op.emoji}</span><div><b>${esc(op.name)}</b><span class="opp-tier" style="margin-left:6px">${op.tier}</span><br><small style="color:var(--dim);font-size:10px">${esc(op.blurb)} · 第 ${op.gen} 世代</small></div></div>
+        <button class="mini-btn" id="odClose">收起</button>
+      </div>
+      <div class="od-prog">
+        <span>攻破 <b>${wins}</b>/10</span>
+        <span>失败 <b class="${losses ? 'bad' : ''}">${losses}</b></span>
+        <span>${op.my.broken ? '<span class="bad">完美攻破资格已失效</span>' : (op.gen > 1 && wins === 0 ? `<span class="ok">第 ${op.gen} 世代 · 重新挑战</span>` : '<span class="ok">完美攻破进行中</span>')}</span>
+        <span>对手积分 <b>${op.points}</b></span>
+      </div>
+      <div class="lock-list">${rows}</div>
+      ${allDone ? `<div class="solve-note" style="margin-top:11px">本世代 10 把已全部尝试完，中途有过失败，无法达成 10/10 彻底攻破。 <button class="mini-btn" id="regen" style="margin-left:6px">让对手重建锁阵</button></div>` : ''}
+      <p class="fine">${next ? `攻击顺序固定：必须先打第 ${next} 把；被换出的新锁在清完原有 10 把之前对你锁定。` : '本世代 10 把的机会都用完了；可以让对手重建锁阵再挑战。'}</p>
+    </div>`;
+  $('#odClose').onclick = () => { openOppId = null; renderOppGrid(); renderOppDetail(); };
+  $$('[data-atk]', host).forEach(b => { b.onclick = () => startAttack(op.id, Number(b.dataset.atk)); });
+  const regen = $('#regen');
+  if (regen) regen.onclick = () => {
+    op.gen++;
+    op.locks = makeGen(op);
+    op.my = freshMy();
+    save();
+    log('info', `你让 ${esc(op.name)} 重建了锁阵`, `进入第 ${op.gen} 世代 · 10 把全新密码`);
+    renderArena(); toast('对手已重建第 ' + op.gen + ' 世代', '');
+  };
+}
+let attackCtx = null;
+function startAttack(opId, lockNo) {
+  const op = S.opps.find(o => o.id === opId);
+  if (!op) return;
+  const next = nextAttack(op);
+  if (!next) { toast('这个世代已经打完，等对手重建锁阵', 'bad'); return; }
+  if (lockNo !== next) { toast('必须按顺序挑战，先打第 ' + next + ' 把', 'bad'); return; }
+  const lock = op.locks[lockNo - 1];
+  attackCtx = { op, lock };
+  openModal(`
+    <div class="modal-head">
+      <div><h2>${esc(op.name)} · 第 ${lock.no} 号锁</h2><p class="sub">${lock.len} 位 · 守护 ${ft(lock.ownerMs)} · 你必须在 ${ft(lock.ownerMs)} 内解出，且要更快</p></div>
+    </div>
+    <div id="attackHost"></div>
+    <p class="fine">同一把锁只有这一次机会，放弃也计为失败。计时到 ${ft(lock.ownerMs)} 即判主人防守成功。</p>
+  `, { lock: true, onMount: c => {
+    const ctrl = mountSolve($('#attackHost', c), {
+      len: lock.len, repeat: lock.repeat, secret: lock.secret,
+      title: '攻锁中 · ' + esc(op.name),
+      sub: '比主人用时更短才算赢',
+      targetMs: lock.ownerMs, targetLabel: '主人守护时间',
+      allowQuit: true, quitLabel: '放弃挑战（判负）',
+      onQuit: (ms) => attackResult(op, lock, ms, { quit: true }),
+      onFail: (ms) => attackResult(op, lock, ms, { timeout: true }),
+      onSolve: (ms) => attackResult(op, lock, ms, {})
+    });
+    attackCtx.ctrl = ctrl;
+  }});
+}
+function defeat(opId, type) {
+  if (!S.profile.defeated.includes(opId)) S.profile.defeated.push(opId);
+  S.profile.breachTotal = (S.profile.breachTotal || 0) + 1;
+  const op = S.opps.find(o => o.id === opId);
+  S.conquests.unshift({ ts: nowTs(), id: opId, name: op ? op.name : opId, emoji: op ? op.emoji : '🎯', type });
+  save(); sfx('gold');
+}
+function attackResult(op, lock, myMs, flags) {
+  if (!attackCtx || attackCtx.lock !== lock) return;
+  const ctx = attackCtx;
+  attackCtx = null;
+  if (ctx.ctrl && ctx.ctrl.stop) ctx.ctrl.stop();
+  const timeout = !!flags.timeout;
+  const quit = !!flags.quit;
+  const failed = timeout || quit;
+  const win = !failed && tenth(myMs) < tenth(lock.ownerMs);
+  const tie = !failed && tenth(myMs) === tenth(lock.ownerMs);
+  const no = lock.no;
+  op.my.results[no] = { win, ms: timeout ? lock.ownerMs : myMs, at: nowTs(), timeout: failed, quit };
+  const results = op.my.results;
+  const allWin = Object.keys(results).length === 10 && Object.keys(results).every(k => results[k].win);
+  let replaced = false, perfect = false;
+  if (win) {
+    op.my.wins = (op.my.wins || 0) + 1;
+    S.profile.atkWin = (S.profile.atkWin || 0) + 1;
+    addPoints(1);
+    const chance = !allWin && rnd() < .5;
+    if (chance) {
+      const newSecret = generateSecret(lock.len, lock.repeat);
+      lock.repl = { v: (lock.repl ? lock.repl.v + 1 : 2), ownerMs: Math.round(modelMs(lock.len, op.tier) / 100) * 100 };
+      lock.secret = newSecret;
+      lock.ownerMs = lock.repl.ownerMs;
+      lock.version = (lock.version || 1) + 1;
+      lock.sealedFor = (lock.sealedFor || []).concat(['me']);
+      op.points = (op.points || 0) + 1;
+      replaced = true;
+    }
+  } else {
+    op.my.losses = (op.my.losses || 0) + 1;
+    op.my.broken = true;
+    op.points = (op.points || 0) + 1;
+    op.defWins = (op.defWins || 0) + 1;
+    S.profile.atkLose = (S.profile.atkLose || 0) + 1;
+  }
+  if (allWin) {
+    perfect = true;
+    op.my.perfect = true;
+    defeat(op.id, '擂台彻底攻破 10/10');
+    op.gen++;
+    op.locks = makeGen(op);
+    op.my = freshMy();
+  }
+  save();
+  const delta = timeout ? lock.ownerMs : myMs;
+  const diff = Math.abs(lock.ownerMs - delta);
+  const max = Math.max(lock.ownerMs, delta);
+  const w1 = clamp(delta / max * 100, 6, 100);
+  const w2 = clamp(lock.ownerMs / max * 100, 6, 100);
+  if (win) {
+    log('win', `你攻破了 <b>${esc(op.name)}</b> 的第 ${no} 号锁`, `你 ${ft(myMs)} vs 他 ${ft(lock.ownerMs)} · 快 ${ft(diff)} · 积分 +1${replaced ? ' · 他换了新锁' : ''}`);
+  } else {
+    log('lose', `<b>${esc(op.name)}</b> 守住了第 ${no} 号锁`, `${timeout ? '你未在时限内完成' : (quit ? '你放弃了挑战' : (tie ? '用时打平，按规则主人胜' : '你 ' + ft(myMs) + ' 慢于 ' + ft(lock.ownerMs)))} · 他积分 +1`);
+  }
+  const title = win ? '攻破成功' : '攻锁失败';
+  const color = win ? 'var(--green)' : 'var(--red)';
+  openModal(`
+    <div class="pk-result">
+      <div class="big ${win ? 'win' : 'lose'}">${title}</div>
+      <p class="sub" style="margin-top:6px">${esc(op.name)} · 第 ${no} 号锁 · ${lock.len} 位</p>
+      <div style="max-width:380px;margin:14px auto 0;text-align:left">
+        <div style="display:flex;align-items:center;gap:9px;margin-bottom:7px">
+          <span style="width:32px;font-size:10px;color:var(--dim)">你</span>
+          <div class="target-bar" style="flex:1"><i style="width:${w1}%;background:${win ? 'var(--green)' : 'var(--red)'}"></i></div>
+          <b class="mono" style="width:56px;text-align:right">${ft(timeout ? lock.ownerMs : myMs)}</b>
+        </div>
+        <div style="display:flex;align-items:center;gap:9px">
+          <span style="width:32px;font-size:10px;color:var(--dim)">主人</span>
+          <div class="target-bar" style="flex:1"><i style="width:${w2}%;background:var(--cyan)"></i></div>
+          <b class="mono" style="width:56px;text-align:right">${ft(lock.ownerMs)}</b>
+        </div>
+      </div>
+      <p style="margin-top:13px;color:${color};font-size:12px">
+        ${win ? '比主人快 ' + ft(diff) + ' · <b>积分 +1</b>' : (timeout ? '未能在守护时间内完成 · 主人积分 +1' : (quit ? '你放弃了这次挑战 · 主人积分 +1' : (tie ? '与主人用时打平 · 按规则算主人胜 · 主人积分 +1' : '比主人慢 ' + ft(diff) + ' · 主人积分 +1')))}
+      </p>
+      ${replaced ? `<p style="margin-top:7px;color:var(--purple);font-size:10.5px">${esc(op.name)} 决定换锁：新锁 v${lock.repl.v} · 守护 ${ft(lock.repl.ownerMs)} · 对你锁定，需先清完原有 10 把</p>` : ''}
+      ${win && !replaced && !perfect ? `<p style="margin-top:7px;color:var(--dim);font-size:10.5px">${esc(op.name)} 选择保留这把已被攻破的锁。</p>` : ''}
+      ${perfect ? `<div class="solve-note" style="margin-top:12px;border-left-color:var(--gold);background:rgba(243,193,92,.08);color:#ffe6b0;text-align:left"><strong>彻底攻破 ${esc(op.name)}！</strong><br>10/10 全胜 · 打败玩家 +1 · 对手已建立第 ${op.gen} 世代的新锁阵</div>` : ''}
+    </div>
+    <div style="display:flex;gap:8px;margin-top:14px">
+      ${(win && !perfect && nextAttack(op)) ? `<button class="btn primary" id="nextAtk" style="flex:1">继续挑战第 ${nextAttack(op)} 把</button>` : `<button class="btn primary" id="backArena" style="flex:1">返回锁阵</button>`}
+      <button class="btn ghost" id="closeRes">关闭</button>
+    </div>
+  `, { lock: true, onMount: c => {
+    const nx = $('#nextAtk', c);
+    if (nx) nx.onclick = () => { closeModal(); startAttack(op.id, nextAttack(op)); };
+    const back = $('#backArena', c);
+    if (back) back.onclick = () => { closeModal(); renderArena(); };
+    $('#closeRes', c).onclick = () => { closeModal(); renderArena(); };
+  }});
+}
+
+/* ============================================================
+   7. PK
+   ============================================================ */
+let pkActive = null, pkMonitor = null, pkCtrl = null, pkCdTimer = null, pkFinished = false;
+function renderPK() {
+  const host = $('#pkOpps');
+  host.innerHTML = '';
+  S.opps.forEach(op => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'opp-card' + (S.pkSel === op.id ? ' on' : '');
+    b.innerHTML = `<span class="opp-ava">${op.emoji}</span><div class="opp-main"><div class="opp-name">${esc(op.name)}<span class="opp-tier">${op.tier}</span></div><div class="opp-sub">${esc(op.blurb)}</div><div class="opp-meta"><span>积分 <b>${op.points}</b></span><span>对战胜率 <b>${op.duel.wins + op.duel.losses + op.duel.draws ? Math.round(op.duel.wins / (op.duel.wins + op.duel.losses + op.duel.draws) * 100) + '%' : '—'}</b></span></div></div>`;
+    b.onclick = () => { S.pkSel = op.id; save(); renderPK(); };
+    host.appendChild(b);
+  });
+  $('#pkLen').innerHTML = [3, 4, 5, 6, 7, 8].map(v => `<button class="chip${v === S.pkLen ? ' on' : ''}" data-v="${v}">${v}</button>`).join('');
+  $$('#pkLen .chip').forEach(b => { b.onclick = () => { S.pkLen = Number(b.dataset.v); save(); renderPK(); }; });
+  renderPKRecord();
+}
+$('#pkStart').onclick = () => startPK();
+function startPK() {
+  if (pkActive) { toast('上一场还没结束', 'bad'); return; }
+  const op = S.opps.find(o => o.id === S.pkSel) || S.opps[0];
+  const len = S.pkLen;
+  const secret = generateSecret(len, false);
+  const npcMs = Math.max(10000, Math.round(modelMs(len, op.tier) / 100) * 100);
+  pkFinished = false;
+  pkActive = { op, len, secret, npcMs, startAt: 0, over: false, npcTotal: Math.max(6, len * 4) };
+  save();
+  $('#pkStagePanel').hidden = false;
+  $('#pkStageTitle').textContent = `你 vs ${op.name} · ${len} 位`;
+  $('#pkStagePanel').scrollIntoView({ block: 'start' });
+  const stage = $('#pkStage');
+  let cd = 3;
+  const tick = () => {
+    if (!pkActive) return;
+    stage.innerHTML = `<div class="pk-count"><b>${cd === 0 ? 'GO' : cd}</b><small style="color:var(--dim);font-size:10px;letter-spacing:2px;margin-top:10px">${cd === 0 ? '开始' : '双方就位 · ' + len + ' 位密码'}</small></div>`;
+    if (cd === 0) { pkCdTimer = setTimeout(beginDuel, 400); return; }
+    cd--;
+    pkCdTimer = setTimeout(tick, 700);
+  };
+  tick();
+}
+function beginDuel() {
+  if (!pkActive) return;
+  const p = pkActive;
+  const op = p.op;
+  const stage = $('#pkStage');
+  stage.innerHTML = `
+    <div class="versus">
+      <div class="lane me"><div class="who">你 <small>${esc(S.profile.name)}</small></div><div class="clock meClock">00:00.0</div><div class="meta">尝试 <b class="meTries">0</b> 次</div></div>
+      <div class="vs">VS</div>
+      <div class="lane npc"><div class="who">${op.emoji} ${esc(op.name)} <small>${op.tier}</small></div><div class="clock npcClock">00:00.0</div><div class="pbar"><i class="npcBar"></i></div><div class="meta">已尝试 <b class="npcTries">1</b> 次</div></div>
+    </div>
+    <div id="pkSolve"></div>`;
+  p.startAt = performance.now();
+  pkCtrl = mountSolve($('#pkSolve'), {
+    len: p.len, repeat: false, secret: p.secret,
+    title: '同步破解中',
+    sub: '同一把锁 · 先完成者胜 · 平局不计分',
+    allowQuit: true, quitLabel: '放弃本局（判负）',
+    onQuit: ms => endPK('quit', ms),
+    onSolve: ms => endPK('me', ms),
+    onGuess: n => { const el = $('.meTries', stage); if (el) el.textContent = n; }
+  });
+  pkMonitor = setInterval(() => {
+    if (!pkActive || pkActive.over) return;
+    const el = performance.now() - p.startAt;
+    const meClock = $('.meClock', stage), npcClock = $('.npcClock', stage);
+    const npcBar = $('.npcBar', stage), npcTries = $('.npcTries', stage);
+    if (meClock) meClock.textContent = ftClock(el);
+    if (npcClock) npcClock.textContent = ftClock(Math.min(el, p.npcMs));
+    if (npcBar) npcBar.style.width = clamp(el / p.npcMs * 100, 0, 100) + '%';
+    if (npcTries) npcTries.textContent = clamp(Math.ceil(el / p.npcMs * p.npcTotal), 1, p.npcTotal);
+    if (el >= p.npcMs) endPK('npc', el);
+  }, 80);
+}
+function endPK(who, ms) {
+  const p = pkActive;
+  if (!p || p.over) return;
+  p.over = true;
+  if (pkMonitor) { clearInterval(pkMonitor); pkMonitor = null; }
+  if (pkCtrl) { pkCtrl.stop(); pkCtrl = null; }
+  if (pkCdTimer) { clearTimeout(pkCdTimer); pkCdTimer = null; }
+  const op = p.op;
+  const myMs = ms || 0;
+  const mine = who === 'me' ? tenth(myMs) : Infinity;
+  const theirs = tenth(p.npcMs);
+  let result;
+  if (who === 'me') result = mine < theirs ? 'win' : (mine === theirs ? 'draw' : 'lose');
+  else result = 'lose';
+  let streakHit = false;
+  if (result === 'win') {
+    S.profile.points += 1;
+    S.profile.pkWins = (S.profile.pkWins || 0) + 1;
+    op.duel.wins++; op.duel.si++; op.duel.sn = 0;
+    op.duel.best = Math.max(op.duel.best, op.duel.si);
+    if (op.duel.si >= 10) {
+      streakHit = true;
+      defeat(op.id, 'PK 对 ' + op.name + ' 十连胜');
+      op.duel.si = 0;
+    }
+  } else if (result === 'lose') {
+    S.profile.pkLosses = (S.profile.pkLosses || 0) + 1;
+    op.duel.losses++; op.duel.sn++; op.duel.si = 0;
+    op.points = (op.points || 0) + 1;
+    if (op.duel.sn >= 10) {
+      streakHit = true;
+      op.defeated = (op.defeated || 0) + 1;
+      op.duel.sn = 0;
+      log('lose', `<b>${esc(op.name)}</b> 对你拿下 PK 十连胜`, '他的“打败玩家数” +1，连胜重新计数');
+    }
+  } else {
+    S.profile.pkDraws = (S.profile.pkDraws || 0) + 1;
+    op.duel.draws++;
+  }
+  save();
+  renderHeader(); renderPKRecord(); renderPK();
+  const label = result === 'win' ? '胜' : (result === 'lose' ? '负' : '平');
+  const cls = result === 'win' ? 'win' : (result === 'lose' ? 'lose' : 'draw');
+  const myText = who === 'me' ? ft(myMs) : '未完成';
+  const diff = who === 'me' ? Math.abs(myMs - p.npcMs) : 0;
+  const nextLabel = op.duel.si > 0 ? `你对 ${op.name} 已 ${op.duel.si} 连胜` : (op.duel.sn > 0 ? `${op.name} 对你已 ${op.duel.sn} 连胜` : '本场之后重新计数');
+  const stage = $('#pkStage');
+  stage.innerHTML = `
+    <div class="pk-result">
+      <div class="big ${cls}">${label}</div>
+      <p class="sub" style="margin-top:6px">${esc(op.name)} · ${p.len} 位 · ${result === 'draw' ? '毫秒级同分' : (result === 'win' ? '你先完成' : '对方先完成')}</p>
+      <div class="cmp">
+        <div><b>${myText}</b><small>你</small></div>
+        <div><b>${ft(p.npcMs)}</b><small>${esc(op.name)}</small></div>
+      </div>
+      <p style="color:${result === 'win' ? 'var(--green)' : (result === 'draw' ? 'var(--gold)' : 'var(--red)')};font-size:12px">
+        ${result === 'win' ? '比对方快 ' + ft(diff) + ' · <b>积分 +1</b>' : (result === 'draw' ? '平局 · 双方 0 分 · 连胜不变' : '对方更快 · 他 +1 分')}
+      </p>
+      ${streakHit && result === 'win' ? `<div class="solve-note" style="margin:10px auto 0;max-width:420px;text-align:left">达成 <b>10 连胜</b>：击败 ${esc(op.name)}，打败玩家 +1（同一对手去重），连胜重新计数。</div>` : ''}
+      ${streakHit && result === 'lose' ? `<div class="solve-note" style="margin:10px auto 0;max-width:420px;text-align:left">${esc(op.name)} 对你达成 <b>PK 十连胜</b>：他的“打败玩家”+1，连胜重新计数。</div>` : ''}
+      <div class="pk-streak">${nextLabel}${op.duel.si > 0 ? ` · 最长 ${op.duel.best} 连胜` : ''}</div>
+      <div style="display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap">
+        <button class="btn primary" id="pkAgain">再战一场</button>
+        <button class="btn ghost" id="pkStop">结束对决</button>
+      </div>
+    </div>`;
+  $('#pkAgain').onclick = () => { pkActive = null; pkFinished = false; $('#pkStagePanel').hidden = true; startPK(); };
+  $('#pkStop').onclick = () => { pkActive = null; pkFinished = false; $('#pkStagePanel').hidden = true; renderPK(); };
+  if (result === 'win') log('win', `PK 战胜 <b>${esc(op.name)}</b>`, `你 ${ft(myMs)} vs 他 ${ft(p.npcMs)} · 积分 +1`);
+  else if (result === 'lose') log('lose', `PK 输给 <b>${esc(op.name)}</b>`, (who === 'me' ? '你 ' + ft(myMs) + '，对方 ' + ft(p.npcMs) : '你未完成，对方 ' + ft(p.npcMs)) + ' · 他积分 +1');
+  else log('info', `PK 与 <b>${esc(op.name)}</b> 打平`, '双方成绩同为 ' + ft(p.npcMs) + ' · 不加分 · 连胜不变');
+  pkActive = null; pkFinished = true;
+  toast(result === 'win' ? 'PK 获胜 · 积分 +1' : (result === 'draw' ? '平局 · 不计分' : '惜败，再来一局'), result === 'win' ? 'gold' : (result === 'draw' ? '' : 'bad'));
+}
+function renderPKRecord() {
+  $('#pkRecord').innerHTML = `<table class="table"><thead><tr><th>对手</th><th>胜</th><th>负</th><th>平</th><th>当前连胜</th></tr></thead><tbody>${S.opps.map(o => `<tr><td>${o.emoji} ${esc(o.name)}</td><td class="num" style="color:var(--green)">${o.duel.wins}</td><td class="num" style="color:var(--red)">${o.duel.losses}</td><td class="num">${o.duel.draws}</td><td class="num" style="color:var(--purple)">${o.duel.si ? '你 ' + o.duel.si : (o.duel.sn ? '他 ' + o.duel.sn : '—')}</td></tr>`).join('')}</tbody></table>`;
+}
+
+/* ============================================================
+   8. 闯关
+   ============================================================ */
+let campSolving = false, campLevelAtStart = 0, campLast = null;
+function campLen(cleared) { return CAMP_LENS[cleared]; }
+function campStage(cleared) { return cleared >= 9 ? '通关' : '第 ' + (cleared + 1) + ' 关'; }
+function renderCampaign() {
+  const c = S.campaign;
+  const cur = c.cleared;
+  const done = cur >= CAMP_LENS.length;
+  $('#campStats').innerHTML = `
+    <div class="camp-stat"><b>${cur}/9</b><small>已闯过</small></div>
+    <div class="camp-stat"><b>${c.totalMs ? ft(c.totalMs) : '—'}</b><small>累计用时</small></div>
+    <div class="camp-stat"><b>${c.attempts ? num(c.attempts) : '—'}</b><small>累计尝试</small></div>
+    <div class="camp-stat"><b>${c.updated ? dateStr(c.updated) : '—'}</b><small>最近闯关</small></div>`;
+  $('#campLadder').innerHTML = CAMP_LENS.map((len, i) => {
+    const st = i < cur ? 'done' : (i === cur ? 'now' : 'lock');
+    const res = c.results[len];
+    let txt;
+    if (i < cur) txt = res ? '✓ ' + ft(res.ms) : '✓ 已过';
+    else if (i === cur) txt = campSolving ? '进行中' : '待开始';
+    else txt = '未解锁';
+    return `<div class="lvl ${st}"><b>${len} 位</b><small>${i === 0 ? '第 1 关' : (i === CAMP_LENS.length - 1 ? '第 9 关' : '第 ' + (i + 1) + ' 关')}</small><small>${txt}</small></div>`;
+  }).join('');
+  let cta;
+  if (campSolving) {
+    cta = `<div class="camp-last">第 <b>${cur + 1}</b> 关进行中 · 临时密码 ${campLen(cur)} 位 · 不限时间</div>`;
+  } else if (done) {
+    cta = `<div class="camp-last" style="color:var(--green)"><b>9/9 全部通关</b> · 累计 ${ft(c.totalMs)} · 共 ${num(c.attempts)} 次尝试</div>`;
+  } else {
+    cta = `<button class="btn primary wide" id="campGo">${cur ? '继续' : '开始'}第 ${cur + 1} 关 · ${campLen(cur)} 位</button>
+      <div class="camp-last">每关都是临时密码；退出后进度保留在第 ${cur + 1} 关。</div>`;
+  }
+  if (!campSolving && campLast) {
+    cta += `<div class="solve-note" style="margin-top:10px">第 <b>${campLast.n}</b> 关通过 · ${ft(campLast.ms)} · ${campLast.tries} 次尝试${campLast.n < 9 ? ' · 已晋级第 ' + (campLast.n + 1) + ' 关' : ' · 全部通关'}</div>`;
+  }
+  $('#campCta').innerHTML = cta;
+  if ($('#campGo')) $('#campGo').onclick = campStart;
+  $('#campLast').innerHTML = (c.updated || c.cleared > 0)
+    ? `当前进度 <b>${campStage(c.cleared)}</b>${c.updated ? ' · 上次闯关 ' + dateStr(c.updated) : ''}${c.cleared < 9 ? ' · 下次从这里继续' : ' · 已全部通关'}`
+    : '还没有闯关记录，从第 1 关开始吧。';
+  $('#campReset').style.display = (c.cleared > 0 && !campSolving) ? '' : 'none';
+  $('#campHint').textContent = done ? '9 关全部通关。随时可以重置进度再闯一轮，排行按当前进度计算。' : '每次进入关卡都会重新生成临时密码；中途退出不扣进度，下次从当前关继续。';
+  const hist = Object.keys(c.results).map(Number).sort((a, b) => b - a);
+  $('#campHistory').innerHTML = hist.length ? hist.map(len => {
+    const res = c.results[len];
+    return `<div class="hist-row"><b>第 ${CAMP_LENS.indexOf(len) + 1} 关</b><span>${len} 位 · ${ft(res.ms)} · ${res.tries} 次尝试</span><time>${dateStr(res.at)}</time></div>`;
+  }).join('') : '<div class="hist-row"><span style="color:var(--dim2)">还没有通关记录。过一关，这里就会留下一条。</span></div>';
+  renderCampRank();
+}
+function campStart() {
+  if (campSolving) return;
+  const cur = S.campaign.cleared;
+  if (cur >= CAMP_LENS.length) { toast('已经全部通关', 'good'); return; }
+  const len = campLen(cur);
+  const secret = generateSecret(len, false);
+  campSolving = true;
+  campLevelAtStart = cur;
+  const host = $('#campSolve');
+  host.innerHTML = '';
+  mountSolve(host, {
+    len, repeat: false, secret,
+    title: '闯关 · 第 ' + (cur + 1) + ' 关 · ' + len + ' 位',
+    sub: '临时密码 · 不限时间 · 不限次数',
+    allowQuit: true,
+    quitLabel: '今天先到这',
+    onQuit: () => {
+      campSolving = false;
+      host.innerHTML = '';
+      renderCampaign();
+      toast('已退出本关 · 进度保留在第 ' + (S.campaign.cleared + 1) + ' 关', '');
+    },
+    onSolve: (ms, tries) => {
+      if (campLevelAtStart !== S.campaign.cleared) return;
+      const lvl = S.campaign.cleared;
+      const levelLen = CAMP_LENS[lvl];
+      campSolving = false;
+      S.campaign.cleared = lvl + 1;
+      S.campaign.totalMs = (S.campaign.totalMs || 0) + ms;
+      S.campaign.attempts = (S.campaign.attempts || 0) + tries;
+      S.campaign.results[levelLen] = { ms, tries, at: nowTs() };
+      S.campaign.updated = nowTs();
+      S.campaign.lastLevel = lvl + 1;
+      campLast = { n: lvl + 1, len: levelLen, ms, tries };
+      save();
+      log('gold', `闯关第 ${lvl + 1} 关通过 · ${levelLen} 位`, `${ft(ms)} · ${tries} 次尝试 · 已闯过 ${S.campaign.cleared}/9`);
+      renderCampaign();
+      renderHeader();
+      toast('第 ' + (lvl + 1) + ' 关通过 · 晋级' + (S.campaign.cleared < 9 ? '第 ' + (S.campaign.cleared + 1) + ' 关' : '通关'), 'gold');
+      sfx('gold');
+    }
+  });
+  renderCampaign();
+  if (window.innerWidth <= 900) requestAnimationFrame(() => host.scrollIntoView({ block: 'start' }));
+}
+$('#campReset').onclick = () => {
+  openModal(`
+    <div class="modal-head"><div><h2>重置闯关进度？</h2><p class="sub">会清空已过关数与各关用时，重新从 2 位第 1 关开始；擂台积分不受影响。</p></div><button class="x">✕</button></div>
+    <div style="display:flex;gap:8px"><button class="btn danger" id="campResetYes" style="flex:1">确认重置</button><button class="btn ghost" id="campResetNo" style="flex:1">取消</button></div>
+  `, { onMount: c => {
+    $('#campResetYes', c).onclick = () => {
+      S.campaign = { cleared: 0, totalMs: 0, attempts: 0, results: {}, updated: 0, started: 0, lastLevel: 0 };
+      campLast = null;
+      save(); renderCampaign(); closeModal(); toast('闯关进度已重置', '');
+    };
+    $('#campResetNo', c).onclick = closeModal;
+  }});
+};
+function renderCampRank() {
+  const rows = [{
+    me: true, name: S.profile.name, emoji: '锁',
+    cleared: S.campaign.cleared, totalMs: S.campaign.totalMs, attempts: S.campaign.attempts
+  }].concat(S.opps.map(o => ({ me: false, name: o.name, emoji: o.emoji, cleared: o.camp.cleared, totalMs: o.camp.totalMs, attempts: o.camp.attempts })));
+  rows.sort((a, b) => (b.cleared - a.cleared) || ((a.totalMs || Infinity) - (b.totalMs || Infinity)) || ((a.attempts || 0) - (b.attempts || 0)));
+  const host = $('#campRank');
+  if (!host) return;
+  host.innerHTML = `<table class="table"><thead><tr><th>#</th><th>玩家</th><th>闯到</th><th>已过</th><th>总用时</th><th>尝试</th></tr></thead><tbody>
+    ${rows.map((r, i) => `<tr class="${r.me ? 'me' : ''}"><td><b class="rk">${i + 1}</b></td><td>${r.emoji} ${esc(r.name)}${r.me ? ' <span style="color:var(--gold);font-size:9px;margin-left:4px">你</span>' : ''}</td><td class="num" style="color:${r.cleared >= 9 ? 'var(--green)' : 'var(--gold2)'}">${r.cleared ? campStage(r.cleared) : '未开始'}</td><td class="num">${r.cleared}/9</td><td class="num">${r.totalMs ? ft(r.totalMs) : '—'}</td><td class="num">${r.attempts ? num(r.attempts) : '—'}</td></tr>`).join('')}
+  </tbody></table>`;
+}
+
+/* ============================================================
+   9. 排行榜
+   ============================================================ */
+function minBest3() { return S.profile.best.n3 || Infinity; }
+function rankRows() {
+  const rows = [{
+    id: 'me', me: true, name: S.profile.name, emoji: '锁',
+    points: S.profile.points, defeated: (S.profile.defeated || []).length,
+    locks: S.locks.filter(Boolean).length, atk: S.profile.atkWin || 0, def: S.profile.defWin || 0, best: minBest3()
+  }];
+  S.opps.forEach(op => {
+    rows.push({ id: op.id, me: false, name: op.name, emoji: op.emoji, points: op.points, defeated: op.defeated || 0, locks: 10, atk: op.atkWins || 0, def: op.defWins || 0, best: Infinity });
+  });
+  rows.sort((a, b) => (b.points - a.points) || (b.defeated - a.defeated) || (a.best - b.best));
+  return rows;
+}
+function renderRank() {
+  const rows = rankRows();
+  const meRank = rows.findIndex(r => r.me) + 1;
+  $('#rankStats').innerHTML = `
+    <div class="stat"><b>${num(S.profile.points)}</b><small>积分 · 排名 #${meRank}</small></div>
+    <div class="stat"><b>${(S.profile.defeated || []).length} 人</b><small>打败玩家 · 累计 ${S.profile.breachTotal || 0} 次</small></div>
+    <div class="stat"><b>${num(S.profile.atkWin)}</b><small>攻破锁</small></div>
+    <div class="stat"><b>${num(S.profile.defWin)}</b><small>防守成功</small></div>`;
+  $('#rankTable').innerHTML = `<table class="table"><thead><tr><th>#</th><th>玩家</th><th>积分</th><th>打败</th><th>攻破</th><th>防守</th><th>3位最快</th></tr></thead><tbody>
+    ${rows.map((r, i) => `<tr class="${r.me ? 'me' : ''}"><td><b class="rk">${i + 1}</b></td><td>${r.emoji} ${esc(r.name)}${r.me ? ' <span style="color:var(--gold);font-size:9px;margin-left:4px">你</span>' : ''}</td><td class="num">${num(r.points)}</td><td class="num">${r.defeated}</td><td class="num">${num(r.atk)}</td><td class="num">${num(r.def)}</td><td class="num">${r.best === Infinity ? '—' : ft(r.best)}</td></tr>`).join('')}
+  </tbody></table>`;
+  $('#speedList').innerHTML = [3, 4, 5, 6, 7, 8, 9, 10].map(len => {
+    const v = S.profile.best['n' + len];
+    const w = speedBar(v);
+    return `<div class="best-row" style="display:flex;align-items:center;gap:9px;margin-bottom:8px"><span style="width:34px;font-size:10px;color:var(--dim)">${len} 位</span><span style="flex:1;height:5px;border-radius:3px;background:#152034;overflow:hidden"><i style="display:block;height:100%;width:${w}%;background:linear-gradient(90deg,var(--cyan),var(--green))"></i></span><span class="mono" style="width:58px;text-align:right;font-size:10px">${v ? ft(v) : '—'}</span></div>`;
+  }).join('');
+  $('#conquests').innerHTML = S.conquests.length
+    ? S.conquests.slice(0, 8).map(c => `<div class="feed-item gold"><i></i><div>${c.emoji || '🎯'} <b>${esc(c.name)}</b> · ${esc(c.type)}</div><time>${dateStr(c.ts)}</time></div>`).join('')
+    : '<p class="fine">还没有彻底攻破过谁。擂台 10/10 全胜，或 PK 对同一对手十连胜，都会记在这里。</p>';
+}
+
+/* ============================================================
+   10. 设置 / 存档
+   ============================================================ */
+function syncSettings() { const inp = $('#nameInput'); if (inp) inp.value = S.profile.name; }
+$('#saveName').onclick = () => {
+  const v = $('#nameInput').value.trim().slice(0, 12);
+  if (!v) { toast('名字不能为空', 'bad'); return; }
+  S.profile.name = v; save(); renderHeader(); renderRank(); renderPK(); renderCampRank(); toast('已保存', 'good');
+};
+$('#exportSave').onclick = () => {
+  const blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '谜锁竞速-存档-' + new Date().toISOString().slice(0, 10) + '.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast('存档已导出', 'good');
+};
+$('#importSave').onclick = () => $('#importFile').click();
+$('#importFile').onchange = e => {
+  const f = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const obj = JSON.parse(rd.result);
+      if (!obj || !obj.profile || !Array.isArray(obj.locks)) throw new Error('bad save');
+      S = hydrate(obj);
+      S.seenIntro = true;
+      save();
+      renderAll();
+      showView('solo');
+      toast('存档已导入', 'good');
+    } catch (err) {
+      toast('存档格式不对，未导入', 'bad');
+    }
+  };
+  rd.readAsText(f);
+};
+$('#resetSave').onclick = () => {
+  openModal(`
+    <div class="modal-head"><div><h2>重置全部进度？</h2><p class="sub">积分、锁、战绩、闯关记录都会被清空，无法恢复。</p></div><button class="x">✕</button></div>
+    <div style="display:flex;gap:8px"><button class="btn danger" id="resetYes" style="flex:1">确认重置</button><button class="btn ghost" id="resetNo" style="flex:1">取消</button></div>
+  `, { onMount: c => {
+    $('#resetYes', c).onclick = () => {
+      S = freshState();
+      save(); closeModal(); renderAll(); showView('solo');
+      toast('已重置全部进度', '');
+    };
+    $('#resetNo', c).onclick = closeModal;
+  }});
+};
+
+/* ============================================================
+   11. 启动
+   ============================================================ */
+function renderAll() {
+  renderHeader();
+  renderSoloConfig();
+  renderSoloPB();
+  renderArena();
+  renderPK();
+  renderCampaign();
+  renderRank();
+  syncSettings();
+}
+function boot() {
+  renderHeader();
+  renderSoloConfig();
+  renderSoloPB();
+  renderArena();
+  renderPK();
+  renderCampaign();
+  renderRank();
+  renderFeed();
+  syncSettings();
+  showView('solo');
+  if (!S.seenIntro) setTimeout(introModal, 260);
+  save();
+}
+boot();
+window.LOCK = {
+  state: () => S,
+  evaluate, generateSecret, spaceSize, modelMs,
+  startPK, endPK, campStart, attackResult, tryRaid
+};
+</script>
+</body>
+</html>

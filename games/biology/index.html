@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>高中生物推理游戏集</title>
+<style>
+  :root{
+    --bg:#f3f7f2; --panel:#ffffff; --ink:#1c2b22; --muted:#5f7268;
+    --line:#d8e3da; --accent:#2e9e5b; --accent-soft:#e3f4ea;
+    --good:#1c9e4b; --bad:#d64545; --warn:#c98a16;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+       background:var(--bg);color:var(--ink);line-height:1.7;}
+  header{padding:22px 24px;border-bottom:1px solid var(--line);background:var(--panel);}
+  header h1{margin:0;font-size:22px;}
+  header p{margin:4px 0 0;color:var(--muted);font-size:14px;}
+  .tabs{display:flex;flex-wrap:wrap;gap:8px;padding:14px 24px 0;background:var(--panel);border-bottom:1px solid var(--line);}
+  .tab{padding:9px 14px;border:1px solid var(--line);border-bottom:none;border-radius:10px 10px 0 0;
+       background:#e9f1ec;color:var(--muted);cursor:pointer;font-size:13.5px;user-select:none;}
+  .tab.active{background:var(--panel);color:var(--accent);font-weight:600;border-color:var(--line);}
+  .panel{display:none;padding:22px 24px;max-width:900px;margin:0 auto;}
+  .panel.active{display:block;}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:16px;}
+  .card h2{margin:0 0 4px;font-size:18px;}
+  .card .sub{color:var(--muted);font-size:13px;margin:0 0 12px;}
+  button{font-family:inherit;font-size:13.5px;border:1px solid var(--accent);background:var(--accent);color:#fff;
+         padding:7px 13px;border-radius:9px;cursor:pointer;}
+  button.ghost{background:#fff;color:var(--accent);}
+  button:active{transform:translateY(1px);}
+  select{padding:6px 9px;border:1px solid var(--line);border-radius:8px;font-size:14px;background:#fff;}
+  .opt{display:block;width:100%;text-align:left;margin:7px 0;padding:11px 13px;border:1px solid var(--line);
+       border-radius:10px;background:#fff;color:var(--ink);cursor:pointer;font-size:14px;}
+  .opt:hover{border-color:var(--accent);}
+  .opt.correct{border-color:var(--good);background:#eafaf0;}
+  .opt.wrong{border-color:var(--bad);background:#fdecec;}
+  .exp{margin-top:10px;font-size:13.5px;color:var(--muted);display:none;background:#f1f7f3;
+       border:1px solid var(--line);padding:11px 13px;border-radius:10px;}
+  .exp b{color:var(--accent);}
+  .ok{color:var(--good);font-weight:600;} .no{color:var(--bad);font-weight:600;}
+  .msg{font-size:13.5px;margin-top:8px;color:var(--muted);}
+
+  /* matching */
+  .match{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .match .col h4{margin:0 0 8px;font-size:14px;color:var(--muted);}
+  .mc{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;border:1px solid var(--line);
+      border-radius:9px;background:#fff;cursor:pointer;font-size:14px;color:var(--ink);}
+  .mc:hover{border-color:var(--accent);}
+  .mc.sel{border-color:var(--accent);background:var(--accent-soft);}
+  .mc.done{border-color:var(--good);background:#eafaf0;cursor:default;color:#155e35;}
+  .mc.bad{animation:shake .3s;border-color:var(--bad);background:#fdecec;}
+  @keyframes shake{25%{transform:translateX(-4px);}75%{transform:translateX(4px);}}
+
+  /* punnett */
+  table.pun{border-collapse:collapse;margin:10px 0;font-size:13px;}
+  table.pun th,table.pun td{border:1px solid var(--line);width:46px;height:38px;text-align:center;padding:2px;}
+  table.pun th{background:var(--accent-soft);color:#155e35;}
+  table.pun td.gt{background:#f7faf8;font-weight:600;}
+
+  /* sort */
+  .sortwrap{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .pool,.result{min-height:120px;border:1px dashed var(--line);border-radius:10px;padding:8px;background:#fafdfb;}
+  .sc{display:block;width:100%;text-align:left;margin:6px 0;padding:9px 11px;border:1px solid var(--line);
+      border-radius:9px;background:#fff;cursor:pointer;font-size:13.5px;}
+  .sc:hover{border-color:var(--accent);}
+  .pool h4,.result h4{margin:0 0 6px;font-size:13px;color:var(--muted);}
+
+  /* codon table */
+  .codon{border-collapse:collapse;font-size:11px;margin-top:8px;}
+  .codon td{border:1px solid var(--line);padding:3px 5px;text-align:center;width:62px;}
+  .codon th{background:var(--accent-soft);color:#155e35;}
+  .codon .stop{background:#fdecec;color:var(--bad);}
+  input.ans{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:14px;margin:4px 0;}
+  code{background:#eef4f0;padding:1px 5px;border-radius:5px;font-size:13px;}
+</style>
+</head>
+<body>
+<header>
+  <h1>🧬 高中生物推理游戏集</h1>
+  <p>五个互动模块：细胞器配对、孟德尔遗传模拟、光合作用限制因素、中心法则翻译、细胞分裂排序。覆盖高考核心考点，全部可离线游玩。</p>
+</header>
+
+<div class="tabs" id="tabs">
+  <div class="tab active" data-tab="match">① 细胞器配对</div>
+  <div class="tab" data-tab="gen">② 遗传模拟</div>
+  <div class="tab" data-tab="photo">③ 光合限制因素</div>
+  <div class="tab" data-tab="central">④ 中心法则翻译</div>
+  <div class="tab" data-tab="divide">⑤ 分裂排序</div>
+</div>
+
+<!-- 1 MATCH -->
+<section class="panel active" id="match">
+  <div class="card">
+    <h2>细胞器功能配对</h2>
+    <p class="sub">点击左侧细胞器，再点击右侧对应功能完成配对。配对正确变绿并锁定。</p>
+    <div class="row">
+      <button class="ghost" id="matchReset">重新洗牌</button>
+      <span id="matchScore" class="msg"></span>
+    </div>
+    <div class="match">
+      <div class="col"><h4>细胞器 / 结构</h4><div id="orgCol"></div></div>
+      <div class="col"><h4>功能 / 特点</h4><div id="funcCol"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 GENETICS -->
+<section class="panel" id="gen">
+  <div class="card">
+    <h2>孟德尔遗传模拟器（ Punnett 方格）</h2>
+    <p class="sub">性状1：茎高（A 高茎显性 / a 矮茎隐性）。性状2：花色（B 紫花显性 / b 白花隐性）。选好亲本基因型，自动计算子代基因型与表现型比例。</p>
+    <div class="row">
+      <label><input type="radio" name="nt" value="1" checked> 一对相对性状</label>
+      <label><input type="radio" name="nt" value="2"> 两对相对性状</label>
+    </div>
+    <div class="row" id="genInputs"></div>
+    <div class="row">
+      <button id="genCalc">计算子代</button>
+      <button class="ghost" id="genReset">重置</button>
+    </div>
+    <div id="genOut"></div>
+  </div>
+  <div class="card">
+    <h2>遗传真题小测</h2>
+    <p class="sub">检验你对分离定律、自由组合、测交、人类遗传的掌握。</p>
+    <div id="genQuiz"></div>
+  </div>
+</section>
+
+<!-- 3 PHOTOSYNTHESIS -->
+<section class="panel" id="photo">
+  <div class="card">
+    <h2>光合作用限制因素判断</h2>
+    <p class="sub">结合曲线，判断限制光合速率的主要因素（光照强度 / CO₂浓度 / 温度）。</p>
+    <div id="photoQuiz"></div>
+  </div>
+</section>
+
+<!-- 4 CENTRAL DOGMA -->
+<section class="panel" id="central">
+  <div class="card">
+    <h2>中心法则：转录与翻译</h2>
+    <p class="sub">给出 DNA 模板链（3'→5'），请写出 mRNA（5'→3'）并翻译为氨基酸序列。T→U、互补配对；起始密码子 AUG，终止密码子 UAA/UAG/UGA。</p>
+    <div class="row" id="centralPick"></div>
+    <div id="centralQ"></div>
+    <div class="row"><span id="centralMsg" class="msg"></span></div>
+  </div>
+  <div class="card">
+    <h2>密码子表（mRNA → 氨基酸）</h2>
+    <div id="codonTable"></div>
+  </div>
+</section>
+
+<!-- 5 DIVISION -->
+<section class="panel" id="divide">
+  <div class="card">
+    <h2>有丝分裂阶段排序</h2>
+    <p class="sub">点击左侧阶段卡片，按顺序放入右侧；放错可点回。排好后检查。</p>
+    <div class="sortwrap">
+      <div class="pool"><h4>待排序（点击放入）</h4><div id="mitoPool"></div></div>
+      <div class="pool"><h4>你的排序</h4><div id="mitoRes"></div></div>
+    </div>
+    <div class="row">
+      <button id="mitoCheck">检查</button>
+      <button class="ghost" id="mitoReset">重排</button>
+      <span id="mitoMsg" class="msg"></span>
+    </div>
+  </div>
+  <div class="card">
+    <h2>减数分裂阶段排序</h2>
+    <p class="sub">聚焦关键顺序：减Ⅰ（联会→中期→后期）→ 减Ⅱ（中期→后期）。</p>
+    <div class="sortwrap">
+      <div class="pool"><h4>待排序（点击放入）</h4><div id="meiPool"></div></div>
+      <div class="pool"><h4>你的排序</h4><div id="meiRes"></div></div>
+    </div>
+    <div class="row">
+      <button id="meiCheck">检查</button>
+      <button class="ghost" id="meiReset">重排</button>
+      <span id="meiMsg" class="msg"></span>
+    </div>
+  </div>
+</section>
+
+<script>
+/* ---- tabs ---- */
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');document.getElementById(t.dataset.tab).classList.add('active');
+}));
+
+/* generic quiz renderer */
+function renderQuiz(el, list){
+  list.forEach((q,qi)=>{
+    const d=document.createElement('div');d.className='card';d.style.marginBottom='14px';
+    d.innerHTML=`<div style="font-weight:600;margin-bottom:6px">${q.q}</div>`;
+    const ob=document.createElement('div');
+    q.opts.forEach((o,oi)=>{
+      const b=document.createElement('button');b.className='opt';b.textContent=o;
+      b.addEventListener('click',()=>{
+        if(b.disabled)return;
+        ob.querySelectorAll('.opt').forEach(x=>x.disabled=true);
+        if(oi===q.ans){b.classList.add('correct');}
+        else{b.classList.add('wrong');ob.querySelectorAll('.opt')[q.ans].classList.add('correct');}
+        const e=document.createElement('div');e.className='exp';e.style.display='block';
+        e.innerHTML='<b>解析：</b>'+q.exp;d.appendChild(e);
+      });
+      ob.appendChild(b);
+    });
+    d.appendChild(ob);document.getElementById(el).appendChild(d);
+  });
+}
+
+/* ============ 1. MATCHING ============ */
+const pairs=[
+  {o:'线粒体',f:'有氧呼吸的主要场所（动力车间）'},
+  {o:'叶绿体',f:'光合作用的场所，含类囊体/基粒'},
+  {o:'核糖体',f:'蛋白质合成场所，无膜结构'},
+  {o:'内质网',f:'蛋白质加工与脂质合成（有机物合成车间）'},
+  {o:'高尔基体',f:'蛋白质分类、包装、发送'},
+  {o:'溶酶体',f:'含水解酶，分解衰老细胞器（消化车间）'},
+  {o:'液泡',f:'储存物质、维持植物细胞渗透压'},
+  {o:'中心体',f:'与有丝分裂有关，由两个中心粒组成'},
+  {o:'细胞核',f:'遗传信息库，有核膜与核孔'}
+];
+let selOrg=null, matched=0;
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function renderMatch(){
+  matched=0;selOrg=null;
+  const oc=document.getElementById('orgCol'),fc=document.getElementById('funcCol');
+  oc.innerHTML='';fc.innerHTML='';
+  document.getElementById('matchScore').textContent='';
+  pairs.forEach((p,i)=>{
+    const b=document.createElement('button');b.className='mc';b.textContent=p.o;b.dataset.id=i;
+    b.addEventListener('click',()=>{
+      if(b.classList.contains('done'))return;
+      document.querySelectorAll('#orgCol .mc').forEach(x=>x.classList.remove('sel'));
+      b.classList.add('sel');selOrg=i;
+    });
+    oc.appendChild(b);
+  });
+  shuffle(pairs).forEach((p,i)=>{
+    const b=document.createElement('button');b.className='mc';b.textContent=p.f;b.dataset.id=pairs.indexOf(p);
+    b.addEventListener('click',()=>{
+      if(b.classList.contains('done')||selOrg===null)return;
+      if(+b.dataset.id===selOrg){
+        b.classList.add('done');
+        document.querySelector(`#orgCol .mc[data-id="${selOrg}"]`).classList.add('done');
+        document.querySelector(`#orgCol .mc[data-id="${selOrg}"]`).classList.remove('sel');
+        matched++;selOrg=null;
+        document.getElementById('matchScore').textContent=`已配对 ${matched}/${pairs.length}`;
+        if(matched===pairs.length)document.getElementById('matchScore').textContent='🎉 全部配对正确！';
+      }else{
+        b.classList.add('bad');setTimeout(()=>b.classList.remove('bad'),300);
+      }
+    });
+    fc.appendChild(b);
+  });
+}
+document.getElementById('matchReset').addEventListener('click',renderMatch);
+
+/* ============ 2. GENETICS ============ */
+const genInputs=document.getElementById('genInputs');
+function buildGenInputs(){
+  const n=+document.querySelector('input[name=nt]:checked').value;
+  genInputs.innerHTML='';
+  const mk=(label,id)=>{const s=document.createElement('label');s.style.marginRight='10px';
+    s.innerHTML=`${label}<select id="${id}"><option>AA</option><option selected>Aa</option><option>aa</option></select>`;
+    genInputs.appendChild(s);};
+  mk('亲本1 性状1','p1a');mk('亲本2 性状1','p2a');
+  if(n===2){mk('亲本1 性状2','p1b');mk('亲本2 性状2','p2b');}
+}
+document.querySelectorAll('input[name=nt]').forEach(r=>r.addEventListener('change',buildGenInputs));
+buildGenInputs();
+
+function gametesOf(genes){
+  let combs=[''];
+  for(const g of genes){const chars=g.split('');const nx=[];
+    for(const pre of combs)for(const ch of chars)nx.push(pre+ch);combs=nx;}
+  return combs;
+}
+function combine(g1,g2){let s='';for(let i=0;i<g1.length;i++){const a=g1[i],b=g2[i];
+  s+=(a===b)?(a+b):(/[A-Z]/.test(a)?a+b:b+a);}return s;}
+function pheno(geno,n){
+  const t1=(geno[0]==='A'||geno[1]==='A')?'高茎':'矮茎';
+  if(n===1)return t1;
+  const t2=(geno[2]==='B'||geno[3]==='B')?'紫花':'白花';
+  return t1+'·'+t2;
+}
+document.getElementById('genCalc').addEventListener('click',()=>{
+  const n=+document.querySelector('input[name=nt]:checked').value;
+  const g1=n===1?[document.getElementById('p1a').value]:[document.getElementById('p1a').value,document.getElementById('p1b').value];
+  const g2=n===1?[document.getElementById('p2a').value]:[document.getElementById('p2a').value,document.getElementById('p2b').value];
+  const gm1=gametesOf(g1),gm2=gametesOf(g2);
+  const genoCount={},phenoCount={};
+  const rows=gm1.map(a=>gm2.map(b=>{const g=combine(a,b);genoCount[g]=(genoCount[g]||0)+1;
+    const ph=pheno(g,n);phenoCount[ph]=(phenoCount[ph]||0)+1;return g;}));
+  // render punnett
+  let html='<div style="overflow:auto"><table class="pun"><tr><th></th>';
+  gm2.forEach(c=>html+=`<th>${c}</th>`);html+='</tr>';
+  rows.forEach((r,i)=>{html+=`<tr><th>${gm1[i]}</th>`;r.forEach(cell=>html+=`<td class="gt">${cell}</td>`);html+='</tr>';});
+  html+='</table></div>';
+  const total=gm1.length*gm2.length;
+  html+=`<p><b>基因型比例：</b>`+Object.entries(genoCount).map(([k,v])=>`${k}=${v}`).join('，')+`</p>`;
+  html+=`<p><b>表现型比例：</b>`+Object.entries(phenoCount).map(([k,v])=>`${k}=${v}`).join('，')+`</p>`;
+  const pv=Object.values(phenoCount).map(Number).sort((a,b)=>b-a);
+  if(n===2 && pv.join(',')==='9,3,3,1')
+    html+='<p class="ok">两对基因自由组合，典型 9:3:3:1，符合孟德尔自由组合定律。</p>';
+  document.getElementById('genOut').innerHTML=html;
+});
+document.getElementById('genReset').addEventListener('click',()=>{document.getElementById('genOut').innerHTML='';});
+
+renderQuiz('genQuiz',[
+  {q:'豌豆高茎(A)对矮茎(a)为显性。让纯种高茎与纯种矮茎杂交，F1 自交得 F2，F2 中高茎:矮茎约为？',
+   opts:['1:1','3:1','9:3:3:1','全部高茎'],ans:1,
+   exp:'AA×aa→F1 全为 Aa（高茎）；F1 自交 Aa×Aa→子代 AA:Aa:aa=1:2:1，表现型高:矮=3:1，即分离定律。'},
+  {q:'测交（与隐性纯合子 aa 杂交）的主要用途是？',
+   opts:['提高后代显性比例','测定 F1 产生的配子种类及比例（推基因型）','缩短育种年限','证明基因在染色体上'],ans:1,
+   exp:'测交后代的表现型种类及比例直接反映被测个体产生配子的种类及比例，从而推断其基因型（纯合或杂合）。'},
+  {q:'人类白化病为常染色体隐性遗传。一对表现型正常的夫妇生下一个白化病患儿，说明？',
+   opts:['父母都纯合正常','父母均为携带者(Aa)','只可能是母亲携带','与基因重组无关'],ans:1,
+   exp:'患儿基因型 aa，必从父母各得一个 a；父母表现正常故有 A，故均为 Aa 携带者。'},
+  {q:'孟德尔两对相对性状杂交实验中，F2 出现 9:3:3:1 的前提不包括？',
+   opts:['两对基因独立遗传（非同源染色体上）','完全显性','配子随机结合','两对基因位于同一对同源染色体上'],ans:3,
+   exp:'若两对基因连锁在同一对同源染色体上，则不自由组合，不会出现 9:3:3:1；自由组合的前提正是非同源染色体上的非等位基因独立分配。'}
+]);
+
+/* ============ 3. PHOTOSYNTHESIS ============ */
+const curve1=`<svg width="250" height="150"><rect width="250" height="150" fill="#fafdfb"/><line x1="30" y1="130" x2="240" y2="130" stroke="#888"/><line x1="30" y1="20" x2="30" y2="130" stroke="#888"/><text x="120" y="146" font-size="11" fill="#5f7268">CO₂浓度</text><text x="6" y="40" font-size="11" fill="#5f7268">速率</text><polyline points="30,128 70,120 110,118 240,118" fill="none" stroke="#2e9e5b" stroke-width="2"/><text x="120" y="112" font-size="10" fill="#2e9e5b">（弱光下）</text></svg>`;
+const curve2=`<svg width="250" height="150"><rect width="250" height="150" fill="#fafdfb"/><line x1="30" y1="130" x2="240" y2="130" stroke="#888"/><line x1="30" y1="20" x2="30" y2="130" stroke="#888"/><text x="92" y="146" font-size="11" fill="#5f7268">光照强度</text><polyline points="30,128 90,70 150,45 240,45" fill="none" stroke="#2e9e5b" stroke-width="2"/></svg>`;
+const curve3=`<svg width="250" height="150"><rect width="250" height="150" fill="#fafdfb"/><line x1="30" y1="130" x2="240" y2="130" stroke="#888"/><line x1="30" y1="20" x2="30" y2="130" stroke="#888"/><text x="110" y="146" font-size="11" fill="#5f7268">温度</text><polyline points="30,120 90,40 150,70 240,125" fill="none" stroke="#2e9e5b" stroke-width="2"/><circle cx="90" cy="40" r="3" fill="#c98a16"/></svg>`;
+renderQuiz('photoQuiz',[
+  {q:curve1+'图中在弱光条件下，即使不断提高 CO₂ 浓度，光合速率也几乎不再上升。此时限制光合速率的主要因素是？',
+   opts:['CO₂浓度','光照强度','温度','酶数量'],ans:1,
+   exp:'曲线已平台化且原因是「弱光」——光反应供能不足，暗反应再多的 CO₂ 也用不上，限制因素为光照强度。'},
+  {q:curve2+'在光照充足、温度适宜时，继续增强光照，光合速率却不再增加（曲线走平）。此时的主要限制因素是？',
+   opts:['光照强度','CO₂浓度（或温度等暗反应条件）','叶面积','叶绿素含量'],ans:1,
+   exp:'已达光饱和点，光反应不再是瓶颈，限制转向暗反应因素——通常是 CO₂ 浓度不足或温度不适。'},
+  {q:curve3+'光合速率随温度变化呈单峰曲线，最适温度约 25°C。在 10°C（低于最适）时，限制因素是？',
+   opts:['光照强度','CO₂浓度','温度（低温使酶活性低）','水分'],ans:2,
+   exp:'低温下与光合作用有关酶（如 Rubisco）活性低，限制因素为温度；超过最适温度后酶变性失活，限制因素同样是温度。'}
+]);
+
+/* ============ 4. CENTRAL DOGMA ============ */
+const codon={
+  UUU:'苯丙氨酸',UUC:'苯丙氨酸',UUA:'亮氨酸',UUG:'亮氨酸',
+  CUU:'亮氨酸',CUC:'亮氨酸',CUA:'亮氨酸',CUG:'亮氨酸',
+  AUU:'异亮氨酸',AUC:'异亮氨酸',AUA:'异亮氨酸',AUG:'甲硫氨酸',
+  GUU:'缬氨酸',GUC:'缬氨酸',GUA:'缬氨酸',GUG:'缬氨酸',
+  UCU:'丝氨酸',UCC:'丝氨酸',UCA:'丝氨酸',UCG:'丝氨酸',AGU:'丝氨酸',AGC:'丝氨酸',
+  CCU:'脯氨酸',CCC:'脯氨酸',CCA:'脯氨酸',CCG:'脯氨酸',
+  ACU:'苏氨酸',ACC:'苏氨酸',ACA:'苏氨酸',ACG:'苏氨酸',
+  GCU:'丙氨酸',GCC:'丙氨酸',GCA:'丙氨酸',GCG:'丙氨酸',
+  UAU:'酪氨酸',UAC:'酪氨酸',UAA:'终止',UAG:'终止',
+  CAU:'组氨酸',CAC:'组氨酸',CAA:'谷氨酰胺',CAG:'谷氨酰胺',
+  AAU:'天冬酰胺',AAC:'天冬酰胺',AAA:'赖氨酸',AAG:'赖氨酸',
+  GAU:'天冬氨酸',GAC:'天冬氨酸',GAA:'谷氨酸',GAG:'谷氨酸',
+  UGU:'半胱氨酸',UGC:'半胱氨酸',UGA:'终止',UGG:'色氨酸',
+  CGU:'精氨酸',CGC:'精氨酸',CGA:'精氨酸',CGG:'精氨酸',AGA:'精氨酸',AGG:'精氨酸',
+  GGU:'甘氨酸',GGC:'甘氨酸',GGA:'甘氨酸',GGG:'甘氨酸'
+};
+function renderCodonTable(){
+  const order=['U','C','A','G'];const t=document.getElementById('codonTable');
+  let html='<table class="codon"><tr><th>第三位</th>';
+  for(const b1 of order)for(const b2 of order)html+=`<th>${b1}${b2}</th>`;
+  html+='</tr>';
+  for(const c of order){
+    html+=`<tr><th>第一位是 ${c}</th>`;
+    for(const b1 of order)for(const b2 of order){
+      const cd=c+b1+b2;const nm=codon[cd];
+      html+=`<td class="${nm==='终止'?'stop':''}">${cd}<br>${nm}</td>`;
+    }
+    html+='</tr>';
+  }
+  html+='</table>';t.innerHTML=html;
+}
+renderCodonTable();
+
+const seqs=[
+  {name:'序列一',tmpl:'TAC CCT AAG GGC',mrna:'AUG GGA UUC CCG',aa:'甲硫氨酸-甘氨酸-苯丙氨酸-脯氨酸'},
+  {name:'序列二',tmpl:'TAC GAA TTA CGA',mrna:'AUG CUU AAU GCU',aa:'甲硫氨酸-亮氨酸-天冬酰胺-丙氨酸'},
+  {name:'序列三（含终止）',tmpl:'TAC ATT AAG CCC',mrna:'AUG UAA UUC GGG',aa:'甲硫氨酸'}
+];
+function renderCentralPick(){
+  const box=document.getElementById('centralPick');box.innerHTML='';
+  seqs.forEach((s,i)=>{
+    const b=document.createElement('button');b.className='ghost';b.textContent=s.name;
+    b.addEventListener('click',()=>loadSeq(i));box.appendChild(b);
+  });
+}
+function loadSeq(i){
+  const s=seqs[i];
+  document.getElementById('centralQ').innerHTML=`
+    <p>DNA 模板链（3'→5'）：<code>${s.tmpl}</code></p>
+    <label>请写出 mRNA（5'→3'，空格分隔密码子）：</label>
+    <input class="ans" id="inMrna" placeholder="如 AUG GGA UUC CCG">
+    <label>请写出氨基酸序列（- 连接）：</label>
+    <input class="ans" id="inAa" placeholder="如 甲硫氨酸-甘氨酸-苯丙氨酸-脯氨酸">
+    <div class="row"><button id="centralCheck">检查</button><button class="ghost" id="centralShow">看答案</button></div>`;
+  document.getElementById('centralCheck').addEventListener('click',()=>{
+    const m=document.getElementById('inMrna').value.replace(/\s+/g,'').toUpperCase();
+    const a=document.getElementById('inAa').value.trim();
+    const mOk=m===s.mrna.replace(/\s+/g,'');
+    const aOk=a===s.aa;
+    document.getElementById('centralMsg').innerHTML =
+      (mOk?'<span class="ok">mRNA 正确。</span> ':'<span class="no">mRNA 有误。</span> ')
+      +(aOk?'<span class="ok">氨基酸正确。🎉</span>':'<span class="no">氨基酸有误。</span> ');
+  });
+  document.getElementById('centralShow').addEventListener('click',()=>{
+    document.getElementById('inMrna').value=s.mrna;
+    document.getElementById('inAa').value=s.aa;
+    document.getElementById('centralMsg').innerHTML='<span class="ok">已显示答案。</span> mRNA（模板链互补、T→U）：'+s.mrna+'；氨基酸：'+s.aa;
+  });
+}
+renderCentralPick();
+loadSeq(0);
+
+/* ============ 5. DIVISION SORT ============ */
+function makeSort(poolId,resId,checkId,resetId,items,correct){
+  let pool=shuffle(items),res=[];
+  function paint(){
+    document.getElementById(poolId).innerHTML=pool.map((x,i)=>`<button class="sc" data-i="${i}">${x}</button>`).join('');
+    document.getElementById(resId).innerHTML=res.map((x,i)=>`<button class="sc" data-i="${i}">${i+1}. ${x}</button>`).join('');
+    document.getElementById(poolId).querySelectorAll('.sc').forEach(b=>b.onclick=()=>{
+      const i=+b.dataset.i;res.push(pool[i]);pool.splice(i,1);paint();});
+    document.getElementById(resId).querySelectorAll('.sc').forEach(b=>b.onclick=()=>{
+      const i=+b.dataset.i;pool.push(res[i]);res.splice(i,1);paint();});
+  }
+  document.getElementById(checkId).onclick=()=>{
+    const ok=res.length===correct.length && res.every((x,i)=>x===correct[i]);
+    document.getElementById(resId.replace('Res','Msg')).innerHTML= ok
+      ? '<span class="ok">🎉 顺序正确！</span>'
+      : `<span class="no">顺序不对。正确顺序：${correct.map((x,i)=>(i+1)+'.'+x).join(' → ')}</span>`;
+  };
+  document.getElementById(resetId).onclick=()=>{pool=shuffle(items);res=[];paint();
+    document.getElementById(resId.replace('Res','Msg')).innerHTML='';};
+  paint();
+}
+makeSort('mitoPool','mitoRes','mitoCheck','mitoReset',
+  ['间期（DNA复制、染色体复制）','前期（染色体出现，核膜核仁消失）','中期（着丝点排列在赤道板）','后期（着丝点分裂，姐妹染色单体分开）','末期（核膜重建，细胞质分裂）'],
+  ['间期（DNA复制、染色体复制）','前期（染色体出现，核膜核仁消失）','中期（着丝点排列在赤道板）','后期（着丝点分裂，姐妹染色单体分开）','末期（核膜重建，细胞质分裂）']);
+makeSort('meiPool','meiRes','meiCheck','meiReset',
+  ['减Ⅰ前期（同源染色体联会，形成四分体）','减Ⅰ中期（同源染色体成对排列在赤道板）','减Ⅰ后期（同源染色体分离，非同源染色体自由组合）','减Ⅱ中期（着丝点排列在赤道板）','减Ⅱ后期（着丝点分裂，姐妹染色单体分开）'],
+  ['减Ⅰ前期（同源染色体联会，形成四分体）','减Ⅰ中期（同源染色体成对排列在赤道板）','减Ⅰ后期（同源染色体分离，非同源染色体自由组合）','减Ⅱ中期（着丝点排列在赤道板）','减Ⅱ后期（着丝点分裂，姐妹染色单体分开）']);
+
+renderMatch();
+</script>
+</body>
+</html>

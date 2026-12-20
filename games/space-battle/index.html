@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2D 太空大战</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #0a0a1a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        .game-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        .hud {
+            display: flex;
+            justify-content: space-between;
+            width: 800px;
+            padding: 8px 16px;
+            background: #111122;
+            border: 1px solid #224466;
+            border-radius: 6px;
+        }
+        .hud-item {
+            color: #44aaff;
+            font-size: 16px;
+        }
+        .hud-item span { color: #ffffff; font-weight: bold; }
+        .health-bar {
+            width: 150px;
+            height: 14px;
+            background: #330000;
+            border: 1px solid #662222;
+            border-radius: 7px;
+            overflow: hidden;
+        }
+        .health-fill {
+            height: 100%;
+            background: #00cc44;
+            transition: width 0.2s;
+        }
+        canvas {
+            border: 2px solid #224466;
+            border-radius: 6px;
+            background: #050510;
+        }
+        .controls {
+            color: #556677;
+            font-size: 13px;
+            padding: 6px;
+        }
+        .controls b { color: #7799bb; }
+
+        /* 覆盖层 */
+        .overlay {
+            position: absolute;
+            top: 0; left: 0;
+            width: 800px; height: 600px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0,0,0,0.85);
+            border-radius: 6px;
+            z-index: 10;
+        }
+        .overlay.hidden { display: none; }
+        .overlay h1 {
+            font-size: 42px;
+            margin-bottom: 10px;
+        }
+        .overlay p {
+            font-size: 16px;
+            color: #8899aa;
+            margin-bottom: 24px;
+        }
+        .overlay button {
+            padding: 12px 36px;
+            font-size: 18px;
+            background: #0055aa;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .overlay button:hover { background: #0066cc; }
+
+        .game-container {
+            position: relative;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+<div class="game-wrapper">
+    <div class="hud">
+        <div class="hud-item">分数: <span id="score">0</span></div>
+        <div class="hud-item">关卡: <span id="level">1</span></div>
+        <div class="hud-item">
+            生命
+            <div class="health-bar"><div class="health-fill" id="hp" style="width:100%"></div></div>
+        </div>
+    </div>
+    <div class="game-container">
+        <canvas id="c" width="800" height="600"></canvas>
+        <div class="overlay" id="startScreen">
+            <h1 style="color:#44aaff">🚀 太空大战</h1>
+            <p>消灭外星入侵者，保卫地球！</p>
+            <button id="startBtn">开始游戏</button>
+        </div>
+        <div class="overlay hidden" id="overScreen">
+            <h1 style="color:#ff4444">游戏结束</h1>
+            <p>最终分数: <span id="finalScore">0</span></p>
+            <button id="restartBtn">重新开始</button>
+        </div>
+    </div>
+    <div class="controls">
+        <b>WASD/方向键</b> 移动 · <b>空格</b> 射击 · <b>P</b> 暂停
+    </div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>逻辑推理游戏集</title>
+<style>
+  :root{
+    --bg:#f5f7fa; --panel:#ffffff; --ink:#1f2933; --muted:#6b7280;
+    --line:#e3e8ef; --accent:#2563eb; --accent-soft:#dbeafe;
+    --good:#16a34a; --bad:#dc2626; --warn:#d97706;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+       background:var(--bg);color:var(--ink);line-height:1.6;}
+  header{padding:22px 24px;border-bottom:1px solid var(--line);background:var(--panel);}
+  header h1{margin:0;font-size:22px;}
+  header p{margin:4px 0 0;color:var(--muted);font-size:14px;}
+  .tabs{display:flex;flex-wrap:wrap;gap:8px;padding:14px 24px 0;background:var(--panel);border-bottom:1px solid var(--line);}
+  .tab{padding:9px 16px;border:1px solid var(--line);border-bottom:none;border-radius:10px 10px 0 0;
+       background:#eef2f7;color:var(--muted);cursor:pointer;font-size:14px;user-select:none;}
+  .tab.active{background:var(--panel);color:var(--accent);font-weight:600;border-color:var(--line);}
+  .panel{display:none;padding:22px 24px;max-width:960px;margin:0 auto;}
+  .panel.active{display:block;}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:18px;}
+  .card h2{margin:0 0 6px;font-size:18px;}
+  .card .hint{color:var(--muted);font-size:13px;margin:0 0 14px;}
+  button{font-family:inherit;font-size:14px;border:1px solid var(--accent);background:var(--accent);color:#fff;
+         padding:8px 14px;border-radius:9px;cursor:pointer;}
+  button.ghost{background:#fff;color:var(--accent);}
+  button:active{transform:translateY(1px);}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0;}
+  select{padding:7px 10px;border:1px solid var(--line);border-radius:8px;font-size:14px;background:#fff;}
+
+  /* Sudoku */
+  .sudoku{display:grid;grid-template-columns:repeat(9,38px);grid-template-rows:repeat(9,38px);
+          gap:0;width:max-content;margin:10px auto;border:3px solid #334155;}
+  .sudoku input{width:38px;height:38px;text-align:center;font-size:19px;border:1px solid #cbd5e1;
+                outline:none;background:#fff;color:var(--ink);}
+  .sudoku input.given{background:#eef2f7;font-weight:700;color:#0f172a;}
+  .sudoku input.bad{background:#fee2e2;color:var(--bad);}
+  .sudoku .br{border-right:2px solid #334155;}
+  .sudoku .bb{border-bottom:2px solid #334155;}
+
+  /* Nonogram */
+  .nono{display:inline-grid;gap:2px;margin:10px;}
+  .nono .cell{width:34px;height:34px;border:1px solid #cbd5e1;background:#fff;cursor:pointer;border-radius:4px;}
+  .nono .cell.fill{background:#1f2933;}
+  .nono .clue{display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--muted);
+              background:#f1f5f9;border-radius:4px;}
+  .nono .corner{background:transparent;border:none;}
+
+  /* Knights */
+  .kv{border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px;background:#fff;}
+  .kv h3{margin:0 0 8px;font-size:16px;}
+  .kv .q{font-size:14px;margin-bottom:10px;}
+  .opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;border:1px solid var(--line);
+       border-radius:9px;background:#fff;color:var(--ink);cursor:pointer;font-size:14px;}
+  .opt:hover{border-color:var(--accent);}
+  .opt.correct{border-color:var(--good);background:#ecfdf5;}
+  .opt.wrong{border-color:var(--bad);background:#fef2f2;}
+  .kv .exp{margin-top:10px;font-size:13px;color:var(--muted);display:none;background:#f8fafc;padding:10px 12px;border-radius:9px;}
+
+  /* Logic riddle */
+  .clue-list{font-size:14px;}
+  .clue-list li{margin:4px 0;}
+  table.ans{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px;}
+  table.ans th,table.ans td{border:1px solid var(--line);padding:8px 10px;text-align:left;}
+  table.ans th{background:#f1f5f9;}
+  .ok{color:var(--good);font-weight:600;}
+  .no{color:var(--bad);font-weight:600;}
+  .tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;background:var(--accent-soft);color:var(--accent);margin-left:6px;}
+  footer{padding:18px 24px;color:var(--muted);font-size:12px;text-align:center;}
+</style>
+</head>
+<body>
+<header>
+  <h1>🧩 逻辑推理游戏集</h1>
+  <p>四个可玩的逻辑推理小游戏：数独、数织（Nonogram）、骑士与无赖、网格推理谜题。随时切换，开动脑筋。</p>
+</header>
+
+<div class="tabs">
+  <div class="tab active" data-tab="sudoku">① 数独</div>
+  <div class="tab" data-tab="nono">② 数织</div>
+  <div class="tab" data-tab="knights">③ 骑士与无赖</div>
+  <div class="tab" data-tab="grid">④ 网格推理</div>
+</div>
+
+<!-- ============ SUDOKU ============ -->
+<section class="panel active" id="sudoku">
+  <div class="card">
+    <h2>数独 Sudoku</h2>
+    <p class="hint">点击空格输入 1–9。程序自动生成且保证唯一解。校验会标红错误格，答案可一键揭示。</p>
+    <div class="row">
+      <label>难度：
+        <select id="sudDiff">
+          <option value="38">简单</option>
+          <option value="48" selected>中等</option>
+          <option value="54">困难</option>
+        </select>
+      </label>
+      <button class="ghost" id="sudNew">新游戏</button>
+      <button class="ghost" id="sudCheck">校验</button>
+      <button class="ghost" id="sudSolve">看答案</button>
+    </div>
+    <div class="sudoku" id="sudBoard"></div>
+    <div id="sudMsg" style="text-align:center;color:var(--muted);font-size:13px;margin-top:8px;"></div>
+  </div>
+</section>
+
+<!-- ============ NONOGRAM ============ -->
+<section class="panel" id="nono">
+  <div class="card">
+    <h2>数织 Nonogram（逻辑拼图）</h2>
+    <p class="hint">根据每行、每列的数字线索还原图案：数字表示该行/列连续涂色的格子数。点击格子切换涂色。</p>
+    <div class="row">
+      <label>题目：
+        <select id="nonoPick">
+          <option value="0">❤ 爱心</option>
+          <option value="1">☻ 笑脸</option>
+        </select>
+      </label>
+      <button class="ghost" id="nonoCheck">校验</button>
+      <button class="ghost" id="nonoShow">显示答案</button>
+      <button class="ghost" id="nonoClear">清空</button>
+    </div>
+    <div id="nonoBoard"></div>
+    <div id="nonoMsg" style="color:var(--muted);font-size:13px;margin-top:8px;"></div>
+  </div>
+</section>
+
+<!-- ============ KNIGHTS ============ -->
+<section class="panel" id="knights">
+  <div class="card">
+    <h2>骑士与无赖（说谎者逻辑）</h2>
+    <p class="hint">骑士永远说真话，无赖永远说谎。根据他们的陈述，推理每个人到底是什么。</p>
+    <div id="kvList"></div>
+  </div>
+</section>
+
+<!-- ============ GRID RIDDLE ============ -->
+<section class="panel" id="grid">
+  <div class="card">
+    <h2>经典谜题：谁养鱼？（爱因斯坦谜题）</h2>
+    <p class="hint">5 座房子、5 个国籍、5 种饮料、5 个宠物、5 种香烟，利用线索推理。</p>
+    <ul class="clue-list">
+      <li>1. 英国人住在红房子里。</li>
+      <li>2. 瑞典人养狗。</li>
+      <li>3. 丹麦人喝茶。</li>
+      <li>4. 绿房子紧挨在白房子左边。</li>
+      <li>5. 绿房子主人喝咖啡。</li>
+      <li>6. 抽 Pall Mall 的人养鸟。</li>
+      <li>7. 黄房子主人抽 Dunhill。</li>
+      <li>8. 住中间房子的人喝牛奶。</li>
+      <li>9. 挪威人住第一间（最左）房子。</li>
+      <li>10. 抽 Blends 的人住在养猫的人旁边。</li>
+      <li>11. 养马的人住在抽 Dunhill 的人旁边。</li>
+      <li>12. 抽 BlueMaster 的人喝啤酒。</li>
+      <li>13. 德国人抽 Prince。</li>
+      <li>14. 挪威人住在蓝房子旁边。</li>
+      <li>15. 抽 Blends 的人有一个喝水的邻居。</li>
+    </ul>
+    <div class="row">
+      <span>谁养鱼？</span>
+      <select id="fishAns">
+        <option value="">请选择…</option>
+        <option value="英国">英国人</option>
+        <option value="瑞典">瑞典人</option>
+        <option value="丹麦">丹麦人</option>
+        <option value="挪威">挪威人</option>
+        <option value="德国">德国人</option>
+      </select>
+      <button id="fishCheck">提交</button>
+      <button class="ghost" id="fishShow">看完整推理</button>
+    </div>
+    <div id="fishMsg"></div>
+    <div id="fishSol" style="display:none;margin-top:12px;"></div>
+  </div>
+
+  <div class="card">
+    <h2>小试牛刀：三人饮料与运动</h2>
+    <p class="hint">甲、乙、丙三人，每人一种饮料（茶/咖啡/果汁）和一种运动（跑步/游泳/骑行）。</p>
+    <ul class="clue-list">
+      <li>① 甲不喝咖啡。</li>
+      <li>② 乙喝果汁。</li>
+      <li>③ 游泳的人喝茶。</li>
+      <li>④ 丙不跑步。</li>
+      <li>⑤ 喝咖啡的人骑行。</li>
+    </ul>
+    <div id="miniGrid"></div>
+    <div class="row">
+      <button id="miniCheck">校验答案</button>
+      <button class="ghost" id="miniShow">看答案</button>
+    </div>
+    <div id="miniMsg"></div>
+  </div>
+</section>
+
+<footer>提示：这些游戏均可离线游玩，逻辑规则固定，答案唯一。祝你推理愉快 🧠</footer>
+
+<script>
+/* ---------- Tabs ---------- */
+document.querySelectorAll('.tab').forEach(t=>{
+  t.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById(t.dataset.tab).classList.add('active');
+  });
+});
+
+/* ================= SUDOKU ================= */
+const sudBoard=document.getElementById('sudBoard');
+let sudPuzzle=[], sudFull=[], sudGiven=[];
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function canPlace(g,r,c,v){
+  for(let i=0;i<9;i++){if(g[r][i]===v||g[i][c]===v)return false;}
+  const br=r-r%3,bc=c-c%3;
+  for(let i=0;i<3;i++)for(let j=0;j<3;j++)if(g[br+i][bc+j]===v)return false;
+  return true;
+}
+function fillGrid(g){
+  for(let r=0;r<9;r++)for(let c=0;c<9;c++){
+    if(g[r][c]===0){
+      const nums=shuffle([1,2,3,4,5,6,7,8,9]);
+      for(const v of nums){if(canPlace(g,r,c,v)){g[r][c]=v;if(fillGrid(g))return true;g[r][c]=0;}}
+      return false;
+    }
+  }
+  return true;
+}
+function countSolutions(g,limit){
+  let count=0;
+  (function rec(){
+    if(count>=limit)return;
+    for(let r=0;r<9;r++)for(let c=0;c<9;c++){
+      if(g[r][c]===0){
+        for(let v=1;v<=9;v++){
+          if(canPlace(g,r,c,v)){g[r][c]=v;rec();g[r][c]=0;if(count>=limit)return;}
+        }
+        return;
+      }
+    }
+    count++;
+  })();
+  return count;
+}
+function makePuzzle(holes){
+  const full=Array.from({length:9},()=>Array(9).fill(0));
+  fillGrid(full);
+  const puzzle=full.map(r=>r.slice());
+  const cells=shuffle([...Array(81).keys()]);
+  let removed=0;
+  for(const idx of cells){
+    if(removed>=holes)break;
+    const r=Math.floor(idx/9),c=idx%9;
+    const bk=puzzle[r][c];
+    puzzle[r][c]=0;
+    const cnt=countSolutions(puzzle.map(x=>x.slice()),2);
+    if(cnt!==1)puzzle[r][c]=bk; else removed++;
+  }
+  return {full,puzzle};
+}
+function renderSudoku(){
+  sudBoard.innerHTML='';
+  for(let r=0;r<9;r++)for(let c=0;c<9;c++){
+    const inp=document.createElement('input');
+    inp.maxLength=1;
+    inp.dataset.r=r;inp.dataset.c=c;
+    if(sudGiven[r][c]){inp.value=sudPuzzle[r][c];inp.classList.add('given');inp.readOnly=true;}
+    else{inp.value='';inp.addEventListener('input',()=>{inp.value=inp.value.replace(/[^1-9]/g,'');inp.classList.remove('bad');});}
+    if(c===2||c===5)inp.classList.add('br');
+    if(r===2||r===5)inp.classList.add('bb');
+    sudBoard.appendChild(inp);
+  }
+}
+function sudNew(){
+  const holes=+document.getElementById('sudDiff').value;
+  document.getElementById('sudMsg').textContent='生成中…';
+  setTimeout(()=>{
+    const p=makePuzzle(holes);
+    sudFull=p.full;sudPuzzle=p.puzzle;
+    sudGiven=sudPuzzle.map(row=>row.map(v=>v!==0));
+    renderSudoku();
+    document.getElementById('sudMsg').textContent=`已生成（空 ${holes} 格，保证唯一解）。`;
+  },30);
+}
+function readSudoku(){
+  const g=Array.from({length:9},()=>Array(9).fill(0));
+  sudBoard.querySelectorAll('input').forEach(inp=>{
+    const r=+inp.dataset.r,c=+inp.dataset.c;
+    g[r][c]=inp.value?+inp.value:0;
+  });
+  return g;
+}
+document.getElementById('sudNew').addEventListener('click',sudNew);
+document.getElementById('sudCheck').addEventListener('click',()=>{
+  const g=readSudoku();let bad=0,empty=0;
+  sudBoard.querySelectorAll('input').forEach(inp=>{
+    const r=+inp.dataset.r,c=+inp.dataset.c;
+    inp.classList.remove('bad');
+    if(sudGiven[r][c])return;
+    if(g[r][c]===0){empty++;return;}
+    if(g[r][c]!==sudFull[r][c]){inp.classList.add('bad');bad++;}
+  });
+  const msg=document.getElementById('sudMsg');
+  if(bad===0&&empty===0)msg.textContent='🎉 全部正确，完成！';
+  else msg.textContent=`错误 ${bad} 格，未填 ${empty} 格。红格为错误。`;
+});
+document.getElementById('sudSolve').addEventListener('click',()=>{
+  sudBoard.querySelectorAll('input').forEach(inp=>{
+    if(inp.classList.contains('given'))return;
+    inp.value=sudFull[+inp.dataset.r][+inp.dataset.c];inp.classList.remove('bad');
+  });
+  document.getElementById('sudMsg').textContent='已显示完整答案。';
+});
+
+/* ================= NONOGRAM ================= */
+const nonoPuzzles=[
+  {name:'heart',sol:[
+    [0,1,1,0,0],
+    [1,0,0,1,0],
+    [1,0,0,1,0],
+    [0,1,0,0,0],
+    [0,0,1,0,0]]},
+  {name:'smile',sol:[
+    [0,1,1,1,0],
+    [1,0,1,0,1],
+    [1,0,0,0,1],
+    [1,0,1,0,1],
+    [0,1,1,1,0]]}
+];
+let nonoState=[],nonoSol=[];
+function rowClues(sol){return sol.map(row=>{let run=0;const cl=[];for(const v of row){if(v){run++;}else if(run){cl.push(run);run=0;}}if(run)cl.push(run);if(cl.length===0)cl.push(0);return cl;});}
+function colClues(sol){const n=sol.length,res=[];for(let c=0;c<n;c++){let run=0;const cl=[];for(let r=0;r<n;r++){if(sol[r][c]){run++;}else if(run){cl.push(run);run=0;}}if(run)cl.push(run);if(cl.length===0)cl.push(0);res.push(cl);}return res;}
+function renderNono(){
+  const board=document.getElementById('nonoBoard');board.innerHTML='';
+  const sol=nonoSol, n=sol.length;
+  const rc=rowClues(sol), cc=colClues(sol);
+  const grid=document.createElement('div');grid.className='nono';
+  grid.style.gridTemplateColumns=`repeat(${n+1},34px)`;
+  // corner
+  const corner=document.createElement('div');corner.className='clue corner';grid.appendChild(corner);
+  // top clues
+  for(let c=0;c<n;c++){
+    const d=document.createElement('div');d.className='clue';
+    d.style.flexDirection='column';d.style.height='68px';
+    d.style.display='flex';d.style.flexDirection='column';d.style.justifyContent='flex-end';
+    d.innerHTML=cc[c].map(x=>x===0?'·':x).join('<br>');
+    grid.appendChild(d);
+  }
+  for(let r=0;r<n;r++){
+    const rcEl=document.createElement('div');rcEl.className='clue';
+    rcEl.style.width='68px';rcEl.style.justifyContent='flex-end';rcEl.style.paddingRight='6px';
+    rcEl.textContent=rc[r].map(x=>x===0?'·':x).join(' ');
+    grid.appendChild(rcEl);
+    for(let c=0;c<n;c++){
+      const cell=document.createElement('div');cell.className='cell';
+      if(nonoState[r][c])cell.classList.add('fill');
+      cell.addEventListener('click',()=>{nonoState[r][c]^=1;cell.classList.toggle('fill');});
+      grid.appendChild(cell);
+    }
+  }
+  board.appendChild(grid);
+}
+function nonoLoad(i){
+  nonoSol=nonoPuzzles[i].sol;
+  nonoState=nonoSol.map(row=>row.map(()=>0));
+  renderNono();
+  document.getElementById('nonoMsg').textContent='已加载：'+nonoPuzzles[i].name;
+}
+document.getElementById('nonoPick').addEventListener('change',e=>nonoLoad(+e.target.value));
+document.getElementById('nonoCheck').addEventListener('click',()=>{
+  let ok=true;
+  for(let r=0;r<5;r++)for(let c=0;c<5;c++)if(nonoState[r][c]!==nonoSol[r][c])ok=false;
+  document.getElementById('nonoMsg').textContent=ok?'🎉 图案正确！':'还不对，继续推理～';
+});
+document.getElementById('nonoShow').addEventListener('click',()=>{
+  nonoState=nonoSol.map(row=>row.slice());renderNono();
+  document.getElementById('nonoMsg').textContent='已显示答案。';
+});
+document.getElementById('nonoClear').addEventListener('click',()=>{nonoState=nonoSol.map(r=>r.map(()=>0));renderNono();document.getElementById('nonoMsg').textContent='已清空。';});
+
+/* ================= KNIGHTS & KNAVES ================= */
+const kvPuzzles=[
+  {title:'题 1 · 真话与同类',
+   q:'A 说：「B 是骗子。」 B 说：「A 和 B 是同一类人。」请问 A、B 各是什么？',
+   opts:['A 骑士，B 骑士','A 骑士，B 骗子','A 骗子，B 骑士','A 骗子，B 骗子'],
+   ans:1,
+   exp:'若 A 是骑士，则 B 真是骗子；B 作为骗子说「我们同类」是假话，自洽。若 A 是骗子，则 B 实际是骑士，B 应说真话「我们同类」，但 A 骗子、B 骑士并非同类，矛盾。故 A 骑士、B 骗子。'},
+  {title:'题 2 · 至少一个骗子',
+   q:'A 说：「我们两人中至少有一个是骗子。」请问 A、B 各是什么？',
+   opts:['A 骑士，B 骑士','A 骑士，B 骗子','A 骗子，B 骑士','A 骗子，B 骗子'],
+   ans:1,
+   exp:'若两人都是骑士，A 说「至少一个骗子」为假，矛盾。若 A 是骗子，则「至少一个骗子」为假，说明没有骗子，即 A 也是骑士，矛盾。故只能 A 骑士、B 骗子（此时 A 说真话，B 是骗子，成立）。'},
+  {title:'题 3 · 一句不可能的话',
+   q:'有人说：「我是骗子。」这句话可能由骑士说出，还是由骗子说出？',
+   opts:['骑士能说','骗子能说','两人都能说','谁都不能说（悖论）'],
+   ans:3,
+   exp:'骑士永远说真话，不会自称骗子（那会是假话）；骗子永远说谎，若自称骗子则说了真话，也不可能。因此这句话没有任何骑士或无赖能说出口——典型的说谎者悖论。'},
+  {title:'题 4 · 两扇门',
+   q:'两扇门，一扇通宝藏、一扇通陷阱。两守卫一骑士一无赖，你不知谁是谁，只能问其中一人一句话。下面哪句能让你找到宝藏门？',
+   opts:['你守的是宝藏门吗？','如果我问另一个守卫哪扇门通宝藏，他会指哪扇？','你是骑士吗？','宝藏门在左边吗？'],
+   ans:1,
+   exp:'问任意一人：「另一个守卫会指哪扇门通宝藏？」无论问的是骑士还是无赖，得到的都必然是「陷阱门」——骑士如实转述无赖的谎言，无赖谎报骑士的实话。走相反的门即可。'},
+  {title:'题 5 · 三人连环',
+   q:'A 说：「B 是骑士。」 B 说：「C 是骗子。」 C 说：「A 和我是同一类人。」三人的身份是？',
+   opts:['A骑士 B骑士 C骑士','A骑士 B骑士 C骗子','A骗子 B骑士 C骗子','A骑士 B骗子 C骗子'],
+   ans:1,
+   exp:'假设 A 骑士→B 骑士（A 真话）→C 骗子（B 真话）。C 骗子说「A 和 C 同类」为假，A 骑士、C 骗子确不同类，自洽。反向假设 A 骗子→B 骗子→C 骑士，则 C 应说真话「A、C 同类」，但 A 骗子 C 骑士不同类，矛盾。故 A、B 骑士，C 骗子。'}
+];
+function renderKV(){
+  const box=document.getElementById('kvList');box.innerHTML='';
+  kvPuzzles.forEach((p,pi)=>{
+    const d=document.createElement('div');d.className='kv';
+    d.innerHTML=`<h3>${p.title}</h3><div class="q">${p.q}</div>`;
+    p.opts.forEach((o,oi)=>{
+      const b=document.createElement('button');b.className='opt';b.textContent=o;
+      b.addEventListener('click',()=>{
+        if(b.disabled)return;
+        d.querySelectorAll('.opt').forEach(x=>x.disabled=true);
+        if(oi===p.ans){b.classList.add('correct');}else{b.classList.add('wrong');
+          d.querySelectorAll('.opt')[p.ans].classList.add('correct');}
+        const exp=document.createElement('div');exp.className='exp';exp.style.display='block';
+        exp.innerHTML='<b>解析：</b>'+p.exp;d.appendChild(exp);
+      });
+      d.appendChild(b);
+    });
+    box.appendChild(d);
+  });
+}
+
+/* ================= GRID RIDDLE ================= */
+document.getElementById('fishCheck').addEventListener('click',()=>{
+  const v=document.getElementById('fishAns').value;
+  const msg=document.getElementById('fishMsg');
+  if(!v){msg.innerHTML='<span class="no">请先选择一个答案。</span>';return;}
+  msg.innerHTML = v==='德国'
+    ? '<span class="ok">🎉 正确！德国人养鱼。</span>'
+    : `<span class="no">不对，再想想。提示：把「挪威人→蓝房旁→黄房 Dunhill→养马旁」这条链推下去。</span>`;
+});
+document.getElementById('fishShow').addEventListener('click',()=>{
+  const sol=document.getElementById('fishSol');
+  sol.style.display='block';
+  sol.innerHTML=`<table class="ans">
+    <tr><th>位置</th><th>国籍</th><th>房子颜色</th><th>饮料</th><th>香烟</th><th>宠物</th></tr>
+    <tr><td>1</td><td>挪威</td><td>黄</td><td>水</td><td>Dunhill</td><td>猫</td></tr>
+    <tr><td>2</td><td>丹麦</td><td>蓝</td><td>茶</td><td>Blends</td><td>马</td></tr>
+    <tr><td>3</td><td>英国</td><td>红</td><td>牛奶</td><td>Pall Mall</td><td>鸟</td></tr>
+    <tr><td>4</td><td>德国</td><td>绿</td><td>咖啡</td><td>Prince</td><td>鱼</td></tr>
+    <tr><td>5</td><td>瑞典</td><td>白</td><td>啤酒</td><td>BlueMaster</td><td>狗</td></tr>
+  </table><p class="hint">推理链：挪威人住 1 号 → 蓝房在 2 号（线索14）→ 绿白相邻且绿在左，只能是 4 绿 5 白，故 3 红、1 黄 → 黄房抽 Dunhill（线索7）→ 养马在 2 号旁即 2 号（线索11）→ 1 号喝水（中间喝牛奶、绿喝咖啡、丹麦喝茶、BlueMaster 喝啤酒，只剩水给 1 号）→ Blends 在 2 号（喝水邻居线索15）→ 猫在 1 号（猫邻居线索10）→ 英国红房在 3 号、瑞典狗在 5 号、德国 Prince 在 4 号 → 4 号德国人养鱼。</p>`;
+});
+
+/* mini 3-attr puzzle */
+const miniPersons=['甲','乙','丙'];
+const miniDrinks=['茶','咖啡','果汁'];
+const miniSports=['跑步','游泳','骑行'];
+const miniSol={甲:['茶','游泳'],乙:['果汁','跑步'],丙:['咖啡','骑行']};
+function renderMini(){
+  const box=document.getElementById('miniGrid');box.innerHTML='';
+  miniPersons.forEach(p=>{
+    const row=document.createElement('div');row.className='row';
+    row.innerHTML=`<b style="width:30px">${p}</b><span>饮料</span>`;
+    const sd=document.createElement('select');sd.id='d_'+p;
+    sd.innerHTML='<option value="">？</option>'+miniDrinks.map(x=>`<option>${x}</option>`).join('');
+    row.appendChild(sd);
+    const ss=document.createElement('select');ss.id='s_'+p;
+    ss.innerHTML='<option value="">？</option>'+miniSports.map(x=>`<option>${x}</option>`).join('');
+    const lab=document.createElement('span');lab.textContent='运动';lab.style.marginLeft='8px';
+    row.appendChild(lab);row.appendChild(ss);
+    box.appendChild(row);
+  });
+}
+document.getElementById('miniCheck').addEventListener('click',()=>{
+  let ok=true;
+  miniPersons.forEach(p=>{
+    const d=document.getElementById('d_'+p).value,s=document.getElementById('s_'+p).value;
+    if(d!==miniSol[p][0]||s!==miniSol[p][1])ok=false;
+  });
+  document.getElementById('miniMsg').innerHTML=ok
+    ? '<span class="ok">🎉 全部正确！甲-茶-游泳，乙-果汁-跑步，丙-咖啡-骑行。</span>'
+    : '<span class="no">有错，再推推：乙喝果汁→甲不能喝咖啡只能喝茶→喝茶的人游泳；丙喝咖啡→咖啡的人骑行；丙不跑步也吻合。</span>';
+});
+document.getElementById('miniShow').addEventListener('click',()=>{
+  miniPersons.forEach(p=>{document.getElementById('d_'+p).value=miniSol[p][0];document.getElementById('s_'+p).value=miniSol[p][1];});
+  document.getElementById('miniMsg').innerHTML='<span class="ok">答案：甲-茶-游泳，乙-果汁-跑步，丙-咖啡-骑行。</span>';
+});
+
+/* init */
+sudNew();
+nonoLoad(0);
+renderKV();
+renderMini();
+</script>
+</body>
+</html>

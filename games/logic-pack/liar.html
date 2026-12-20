@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>谜案 · 谁在说谎</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20x='4'%20y='4'%20width='56'%20height='56'%20rx='8'%20fill='%23A63A2C'/%3E%3Ctext%20x='32'%20y='45'%20font-size='36'%20text-anchor='middle'%20fill='%23F2EAD8'%20font-family='serif'%3E%E8%B0%8E%3C/text%3E%3C/svg%3E">
+<style>
+:root{--paper:#F2EAD8;--paper-deep:#E6D9BD;--ink:#26221B;--ink-soft:#5C5444;--ink-faint:#8B8170;--cinnabar:#A63A2C;--cinnabar-deep:#86291E;--gold:#B9862F;--cyan:#3E5C6B;--serif:"Noto Serif SC","Songti SC","SimSun",serif;--sans:"Noto Sans SC","Microsoft YaHei",sans-serif;--frame-w:1000px}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(180deg, rgba(38,34,27,.66) 0%, rgba(38,34,27,.30) 26%, rgba(38,34,27,.42) 74%, rgba(38,34,27,.78) 100%), url("assets/room-bg.jpg") center / cover fixed;color:var(--ink);font-family:var(--serif);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+.grain{position:fixed;inset:0;z-index:60;pointer-events:none;opacity:.055;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='240'%20height='240'%3E%3Cfilter%20id='n'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.9'%20numOctaves='2'/%3E%3C/filter%3E%3Crect%20width='240'%20height='240'%20filter='url(%23n)'%20opacity='0.6'/%3E%3C/svg%3E")}
+.topbar{position:relative;z-index:10;max-width:var(--frame-w);margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 22px 10px;color:var(--paper)}
+.brand{font-weight:700;letter-spacing:.1em;font-size:15px;display:flex;align-items:center;gap:10px}
+.brand a{color:var(--paper);text-decoration:none;font-size:13px;letter-spacing:.05em;border:1px solid rgba(242,234,216,.45);border-radius:4px;padding:3px 10px;transition:background .2s}
+.brand a:hover{background:rgba(38,34,27,.55)}
+.brand .seal-mini{width:22px;height:22px;border-radius:4px;background:var(--cinnabar);color:var(--paper);font-size:13px;display:inline-flex;align-items:center;justify-content:center;font-weight:700}
+.progress{font-size:14px;letter-spacing:.06em;color:rgba(242,234,216,.9);display:flex;align-items:center;gap:10px}
+.progress .dots{display:flex;gap:5px}
+.progress .dots i{width:7px;height:7px;border-radius:50%;background:rgba(242,234,216,.35)}
+.progress .dots i.on{background:var(--cinnabar);box-shadow:0 0 0 2px rgba(166,58,44,.35)}
+.sound-btn{width:38px;height:38px;border-radius:50%;border:1px solid rgba(242,234,216,.5);background:rgba(38,34,27,.35);color:var(--paper);font-family:var(--sans);font-size:15px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:background .2s}
+.sound-btn:hover{background:rgba(38,34,27,.6)}
+.sound-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.sound-btn.off{opacity:.55}
+.stage{position:relative;z-index:5;max-width:var(--frame-w);margin:6px auto 0;padding:0 18px 90px}
+.scroll{position:relative;background:linear-gradient(90deg, rgba(101,78,44,.16), rgba(101,78,44,0) 5%, rgba(101,78,44,0) 95%, rgba(101,78,44,.16)), repeating-linear-gradient(0deg, rgba(166,58,44,.016) 0 1px, transparent 1px 3px), var(--paper);border:1px solid rgba(38,34,27,.3);box-shadow:0 18px 60px rgba(20,16,10,.5), inset 0 0 60px rgba(101,78,44,.10)}
+.scroll::before,.scroll::after{content:"";position:absolute;left:-8px;right:-8px;height:16px;z-index:3;background:repeating-linear-gradient(90deg,#4a3626 0 14px,#5d4530 14px 20px,#3c2b1e 20px 34px),linear-gradient(#6b5138,#3c2b1e);border-radius:8px;box-shadow:0 2px 6px rgba(20,16,10,.5)}
+.scroll::before{top:-8px}.scroll::after{bottom:-8px}
+.grip{position:absolute;top:-13px;bottom:-13px;width:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#7a5d3f,#3c2b1e 75%);box-shadow:0 2px 8px rgba(20,16,10,.6);z-index:4}
+.grip.l{left:-15px}.grip.r{right:-15px}
+.scroll-inner{padding:34px 30px 30px;position:relative;z-index:2;min-height:480px}
+.view{display:none}
+.view.active{display:block;animation:viewIn .5s cubic-bezier(.22,1,.36,1) both}
+@keyframes viewIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.case-head{text-align:center;margin-bottom:18px}
+.case-no{display:inline-block;font-size:13px;letter-spacing:.3em;color:var(--cinnabar);border:1px solid var(--cinnabar);border-radius:3px;padding:3px 14px 3px 18px;margin-bottom:10px;font-weight:700}
+.case-title{font-size:32px;font-weight:900;letter-spacing:.16em;margin:6px 0 10px}
+.case-rule{display:inline-block;font-size:14px;color:var(--paper);background:var(--ink);border-radius:4px;padding:7px 18px;letter-spacing:.06em;line-height:1.8}
+.case-rule b{color:var(--gold)}
+.case-story{max-width:640px;margin:18px auto 6px;font-size:15px;line-height:2.1;color:var(--ink-soft);text-align:justify;letter-spacing:.03em}
+.sus-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:860px;margin:20px auto 0}
+.sus{background:rgba(242,234,216,.78);border:1.5px solid rgba(38,34,27,.28);border-radius:6px;padding:18px 16px 14px;text-align:center;cursor:pointer;transition:border-color .15s, transform .12s, box-shadow .15s;position:relative}
+.sus:hover{border-color:var(--ink-faint);transform:translateY(-2px)}
+.sus:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.sus .avatar{width:46px;height:46px;border-radius:50%;background:var(--paper-deep);border:1.5px solid var(--ink);color:var(--ink);font-size:22px;font-weight:900;line-height:46px;margin:0 auto 8px;position:relative}
+.sus .name{font-size:18px;font-weight:900;letter-spacing:.1em}
+.sus .role{font-size:12px;color:var(--ink-faint);letter-spacing:.12em;margin:3px 0 10px}
+.sus .words{font-size:13.5px;line-height:1.9;color:var(--ink-soft);border-top:1px dashed rgba(38,34,27,.25);padding-top:10px;margin:0}
+.sus.sel{border-color:var(--cinnabar);box-shadow:0 0 0 3px rgba(166,58,44,.2)}
+.sus.sel .avatar{background:var(--cinnabar);color:var(--paper)}
+.actions{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:26px}
+.btn{font-family:var(--serif);font-weight:700;font-size:16px;letter-spacing:.2em;color:var(--paper);background:var(--cinnabar);border:1px solid var(--cinnabar-deep);border-radius:4px;padding:12px 34px 12px 38px;cursor:pointer;box-shadow:0 3px 0 var(--cinnabar-deep);transition:background .2s,transform .1s}
+.btn:hover{background:var(--cinnabar-deep)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--cinnabar-deep)}
+.btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.ghost{background:transparent;color:var(--ink-soft);border:1px solid var(--ink-faint);box-shadow:none}
+.btn.ghost:hover{background:rgba(38,34,27,.06);color:var(--ink)}
+.explain{max-width:560px;margin:16px auto 0;background:rgba(242,234,216,.85);border:1px solid rgba(38,34,27,.25);border-radius:4px;padding:14px 18px;font-size:14px;line-height:2;color:var(--ink-soft);display:none;text-align:left}
+.explain.show{display:block;animation:viewIn .35s ease both}
+.explain .ex-title{font-weight:700;color:var(--ink);letter-spacing:.15em;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.explain .ex-title::before{content:"";width:13px;height:13px;background:var(--cinnabar);border-radius:2px;display:inline-block}
+.hintbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:linear-gradient(180deg, rgba(38,34,27,.86), rgba(38,34,27,.94));color:var(--paper);border-top:2px solid var(--cinnabar);padding:12px 20px;text-align:center;font-size:14px;letter-spacing:.1em;line-height:1.8;display:flex;align-items:center;justify-content:center;gap:10px}
+.hintbar .hint-mark{color:var(--gold);font-weight:700;letter-spacing:.2em}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%) translateY(16px);z-index:80;background:rgba(38,34,27,.92);color:var(--paper);border:1px solid rgba(242,234,216,.3);border-radius:6px;padding:10px 22px;font-size:14px;letter-spacing:.1em;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;max-width:86vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.err{border-color:var(--cinnabar)}.toast.ok{border-color:var(--gold)}
+.shake{animation:shakeX .4s ease}
+@keyframes shakeX{0%,100%{transform:none}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+.seal-burst{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);z-index:70;pointer-events:none;width:120px;height:120px;border-radius:10px;background:var(--cinnabar);display:flex;align-items:center;justify-content:center;font-size:60px;font-weight:900;color:var(--paper);box-shadow:0 0 0 4px rgba(166,58,44,.25), 0 14px 40px rgba(20,16,10,.4);opacity:0}
+.seal-burst.show{animation:sealIn .9s cubic-bezier(.22,1,.36,1) both}
+@keyframes sealIn{0%{opacity:0;transform:translate(-50%,-50%) scale(2.6) rotate(24deg)}55%{opacity:1;transform:translate(-50%,-50%) scale(.94) rotate(-6deg)}78%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-3deg)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.04) rotate(-3deg)}}
+.end-wrap{text-align:center;padding:26px 4px}
+.end-scroll{max-width:560px;margin:0 auto;background:repeating-linear-gradient(0deg, rgba(166,58,44,.02) 0 1px, transparent 1px 3px), var(--paper);border:1px solid rgba(38,34,27,.3);padding:36px 26px 32px;position:relative;box-shadow:0 10px 30px rgba(38,34,27,.28)}
+.end-scroll::before,.end-scroll::after{content:"";position:absolute;left:-6px;right:-6px;height:12px;background:linear-gradient(#6b5138,#3c2b1e);border-radius:6px}
+.end-scroll::before{top:-6px}.end-scroll::after{bottom:-6px}
+.end-title{font-size:30px;font-weight:900;letter-spacing:.3em;margin:0 0 16px}
+.end-poem{font-size:16px;line-height:2.3;letter-spacing:.08em;color:var(--ink-soft);margin:0 auto 8px;max-width:400px}
+.end-poem .hl{color:var(--cinnabar);font-weight:700}
+.end-stat{margin:18px auto 6px;display:flex;justify-content:center;gap:26px;flex-wrap:wrap;font-size:14px;color:var(--ink-soft)}
+.end-stat b{color:var(--ink);font-size:20px;font-weight:900;margin-left:4px}
+@media (max-width:720px){
+  .scroll-inner{padding:26px 16px 22px;min-height:0}
+  .topbar{padding:14px 14px 8px}.brand{font-size:13.5px}
+  .progress{font-size:13px}.sound-btn{width:44px;height:44px}
+  .case-title{font-size:25px}.case-rule{font-size:13px}
+  .case-story{font-size:14px}
+  .sus-grid{grid-template-columns:1fr;gap:12px;max-width:420px}
+  .sus{padding:14px 14px 12px}
+  .hintbar{font-size:12.5px;padding:10px 14px}
+  .btn{font-size:15px;padding:11px 24px 11px 28px}
+}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.001s !important;transition-duration:.001s !important}}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<header class="topbar">
+  <div class="brand"><a href="index.html" aria-label="返回推理小集">← 推理小集</a><span class="seal-mini">案</span>谜案 · 谁在说谎</div>
+  <div class="progress"><span class="dots" id="caseDots" aria-hidden="true"><i class="on"></i><i></i><i></i></span><span id="caseNo">第一案</span></div>
+  <button class="sound-btn" id="soundBtn" role="switch" aria-checked="true" aria-label="音效开关">声</button>
+</header>
+<main class="stage">
+  <div class="scroll">
+    <span class="grip l" aria-hidden="true"></span>
+    <span class="grip r" aria-hidden="true"></span>
+    <div class="scroll-inner">
+      <section class="view active" id="view-case">
+        <div class="case-head">
+          <span class="case-no" id="caseNoBadge">第一案</span>
+          <h1 class="case-title" id="caseTitle"></h1>
+          <div class="case-rule" id="caseRule"></div>
+        </div>
+        <p class="case-story" id="caseStory"></p>
+        <div class="sus-grid" id="susGrid"></div>
+        <div class="explain" id="explain"></div>
+        <div class="actions">
+          <button class="btn" id="submitBtn" disabled>指认真凶</button>
+          <button class="btn ghost" id="hintBtn">求线索</button>
+        </div>
+      </section>
+      <section class="view" id="view-end">
+        <div class="end-wrap">
+          <div class="end-scroll">
+            <h2 class="end-title">三案皆破</h2>
+            <p class="end-poem">谎言的网再密，<br>也网不住<b class="hl">逻辑</b>这把刀。<br>你已明镜高悬，水落石出。</p>
+            <div class="end-stat"><span>破案<b id="statCases">3</b>宗</span><span>误判<b id="statTries">0</b>次</span></div>
+            <div class="actions"><button class="btn" id="replayBtn">重审三案</button></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+<footer class="hintbar"><span class="hint-mark">题跋</span><span id="hintText">……</span></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="seal-burst" id="sealBurst" aria-hidden="true">破</div>
+<script>
+(function(){
+"use strict";
+/* ===== 三桩谜案（均已验证唯一解）===== */
+var CASES = [
+  {
+    title:"失窃的玉如意",
+    rule:"三人之中，只有一人说谎，偷盗者就在三人之中。",
+    story:"万机阁失窃了一柄玉如意。当晚阁中只有三人：守阁仆役甲、账房先生乙，以及留宿的访客丙。三人都被问话，各留一句证词。究竟是谁，偷了那柄如意？",
+    suspects:[
+      {name:"甲", role:"守阁仆役", words:"「我绝没有偷玉如意。」"},
+      {name:"乙", role:"账房先生", words:"「甲没有说谎，玉如意不是甲偷的。」"},
+      {name:"丙", role:"访客", words:"「乙与甲之中，必有一人偷了玉如意。」"}
+    ],
+    answer:2,
+    explain:"若偷盗者是丙，则甲言「不是我」为真，乙言「甲没有说谎」亦为真，唯丙说谎——恰合「只有一人说谎」。若偷盗者是甲，则甲、乙皆说谎；若是乙，则三人都说真话，均不合题设。"
+  },
+  {
+    title:"府库失银",
+    rule:"四人之中，恰有两人说谎，盗银者就在四人之中。",
+    story:"万机阁府库的银两被盗。当晚值更的四人各有说法：甲最先报案，乙、丙、丁随后被问话。真凶混在其中，且说谎者恰好两人。你听得出谁在说谎吗？",
+    suspects:[
+      {name:"甲", words:"「银子不是我偷的。」", role:"值更人"},
+      {name:"乙", words:"「银子是丙偷的。」", role:"值更人"},
+      {name:"丙", words:"「银子是甲或乙偷的。」", role:"值更人"},
+      {name:"丁", words:"「甲没有说谎。」", role:"值更人"}
+    ],
+    answer:3,
+    explain:"若盗银者是丁，则甲言「不是我」为真，丁言「甲没有说谎」亦为真；乙言「是丙」为假，丙言「是甲或乙」为假——恰两人说谎。其余三人为盗时，说谎人数皆不是两人。"
+  },
+  {
+    title:"五客投宿",
+    rule:"五人之中，恰有三人说谎，内贼就在五人之中。",
+    story:"万机阁款待五客，一夜之间阁中珍宝不翼而飞。五客各留一句证词，真假相参。要找出内贼，须先辨明：哪三人在说谎？",
+    suspects:[
+      {name:"甲", words:"「不是我，也不是乙。」", role:"客"},
+      {name:"乙", words:"「是丙或丁。」", role:"客"},
+      {name:"丙", words:"「丁在说谎。」", role:"客"},
+      {name:"丁", words:"「乙没有说谎。」", role:"客"},
+      {name:"戊", words:"「内贼必在乙、丁、戊之中。」", role:"客"}
+    ],
+    answer:1,
+    explain:"若内贼是乙，则甲言「不是我，也不是乙」为假，乙自言之「是丙或丁」为假，丙言「丁在说谎」为真（丁说「乙没撒谎」确为假），丁言为假，戊言「在乙、丁、戊之中」为真——恰三人说谎。"
+  }
+];
+var G = { idx:0, sel:-1, tries:[0,0,0], sound:(localStorage.getItem('ls_sound')!=='off'), audio:null };
+function $(id){ return document.getElementById(id); }
+function els(sel){ return Array.prototype.slice.call(document.querySelectorAll(sel)); }
+/* 音效 */
+function ensureAudio(){ if(G.audio) return; try{ var AC=window.AudioContext||window.webkitAudioContext; G.audio=new AC(); }catch(e){ G.audio=null; } }
+function tone(f,d,t,v,s,dl){ if(!G.audio||!G.sound) return; var t0=G.audio.currentTime+(dl||0); var o=G.audio.createOscillator(),g=G.audio.createGain(); o.type=t||'sine'; o.frequency.setValueAtTime(f,t0); if(s) o.frequency.exponentialRampToValueAtTime(Math.max(40,s),t0+d); g.gain.setValueAtTime(.0001,t0); g.gain.exponentialRampToValueAtTime(v||.25,t0+.012); g.gain.exponentialRampToValueAtTime(.0001,t0+d); o.connect(g); g.connect(G.audio.destination); o.start(t0); o.stop(t0+d+.06); }
+function sfx(n){ if(!G.sound) return; if(n==='click')tone(720,.05,'square',.10); else if(n==='select')tone(540,.07,'triangle',.16); else if(n==='ok'){tone(784,.7,'sine',.26);tone(1175,.8,'sine',.16,null,.03);tone(1568,.9,'sine',.10,null,.06);} else if(n==='fail')tone(150,.26,'triangle',.22,96); }
+/* UI */
+function toast(m,t){ var x=$('toast'); x.textContent=m; x.className='toast show'+(t?' '+t:''); clearTimeout(x._h); x._h=setTimeout(function(){x.className='toast';},2200); }
+function shake(){ var s=document.querySelector('.scroll'); s.classList.remove('shake'); void s.offsetWidth; s.classList.add('shake'); setTimeout(function(){s.classList.remove('shake');},450); }
+function sealBurst(){ var s=$('sealBurst'); s.classList.remove('show'); void s.offsetWidth; s.classList.add('show'); setTimeout(function(){s.classList.remove('show');},950); }
+/* 渲染 */
+function render(){
+  var c = CASES[G.idx];
+  $('caseNoBadge').textContent = ['第一案','第二案','第三案'][G.idx];
+  $('caseNo').textContent = ['第一案','第二案','第三案'][G.idx];
+  var dots = els('#caseDots i'); dots.forEach(function(d,i){ d.classList.toggle('on', i<=G.idx); });
+  $('caseTitle').textContent = c.title;
+  $('caseRule').innerHTML = c.rule.replace(/(说谎|真凶|偷盗者|盗银者|内贼)/g, function(m){ return '<b>'+m+'</b>'; });
+  $('caseStory').textContent = c.story;
+  var grid = $('susGrid');
+  var s = '';
+  c.suspects.forEach(function(p,i){
+    s += '<div class="sus'+(G.sel===i?' sel':'')+'" id="sus-'+i+'" tabindex="0" role="button" aria-label="指认'+p.name+'" data-i="'+i+'">'+
+      '<div class="avatar">'+p.name+'</div><div class="name">'+p.name+'</div>'+
+      '<div class="role">'+p.role+'</div><p class="words">'+p.words+'</p></div>';
+  });
+  grid.innerHTML = s;
+  $('submitBtn').disabled = !(G.sel >= 0);
+  $('explain').className = 'explain';
+}
+function updateHint(){
+  var c = CASES[G.idx];
+  var t = G.tries[G.idx];
+  var msgs = [
+    '证词里的「矛盾」是钥匙：让每个人都「不矛盾」地站一遍，谁站不住，谁在说谎。',
+    '把「如果某人是真凶」作为假设，逐句检验每句证词的真假，数一数说谎人数。',
+    '记住题设：'+c.rule.replace(/[。.，,]/g,'，')+'。答案就在这规定里。'
+  ];
+  $('hintText').textContent = msgs[Math.min(t,2)];
+}
+/* 事件 */
+$('susGrid').addEventListener('click', function(e){
+  var el = e.target.closest ? e.target.closest('.sus') : null;
+  if(!el) return;
+  var i = parseInt(el.getAttribute('data-i'),10);
+  sfx('select'); G.sel = i; render();
+});
+document.addEventListener('keydown', function(e){
+  if((e.key==='Enter'||e.key===' ') && e.target && e.target.getAttribute && e.target.getAttribute('role')==='button'){ e.preventDefault(); e.target.click(); }
+});
+$('submitBtn').addEventListener('click', function(){
+  var c = CASES[G.idx];
+  if(G.sel === c.answer){
+    sfx('ok'); sealBurst();
+    var ex = $('explain');
+    ex.innerHTML = '<div class="ex-title">断案·'+c.suspects[c.answer].name+'</div>'+c.explain;
+    ex.classList.add('show');
+    $('submitBtn').disabled = true;
+    setTimeout(function(){ G.idx++; if(G.idx < CASES.length){ G.sel = -1; render(); updateHint(); } else { showEnd(); } }, 1900);
+  } else if(G.sel >= 0){
+    sfx('fail'); shake();
+    G.tries[G.idx]++;
+    toast('此人之言无破绽，再想想谁说谎了。','err');
+    G.sel = -1; render(); updateHint();
+  }
+});
+$('hintBtn').addEventListener('click', function(){
+  sfx('click');
+  G.tries[G.idx] += 2;
+  toast('已揭一层线索。');
+  updateHint();
+});
+function showEnd(){
+  $('view-case').classList.remove('active');
+  $('view-end').classList.add('active');
+  $('statTries').textContent = G.tries.reduce(function(a,b){return a+b},0);
+  $('hintText').textContent = '三案皆破，明镜高悬。';
+}
+$('replayBtn').addEventListener('click', function(){
+  sfx('click');
+  G.idx = 0; G.sel = -1; G.tries = [0,0,0];
+  $('view-end').classList.remove('active');
+  $('view-case').classList.add('active');
+  render(); updateHint();
+});
+var sb = $('soundBtn');
+function syncSound(){ sb.classList.toggle('off',!G.sound); sb.setAttribute('aria-checked', G.sound?'true':'false'); sb.textContent = G.sound?'声':'静'; }
+sb.addEventListener('click', function(){ ensureAudio(); G.sound=!G.sound; try{localStorage.setItem('ls_sound',G.sound?'on':'off');}catch(e){} if(G.sound)sfx('click'); syncSound(); });
+syncSound(); render(); updateHint();
+})();
+</script>
+</body>
+</html>

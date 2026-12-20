@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一筆龍 -ITTSU-RYU-</title>
+<style>
+  :root{ --ink:#0b0e14; --paper:#111722; --cyan:#78dcff; --dry:#5a6e8c; --warn:#ff77b4; }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; height:100%; background:#05070b; color:#dbe7f3;
+    font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif; overflow:hidden; }
+  #wrap{ position:relative; width:min(100vw, 1000px); aspect-ratio:3/2; margin:0 auto; top:50%; transform:translateY(-50%); }
+  canvas{ width:100%; height:100%; display:block; border-radius:10px; background:var(--paper);
+    box-shadow:0 0 0 1px #1d2635, 0 30px 80px -30px #000; }
+  .hud{ position:absolute; inset:0; pointer-events:none; font-size:13px; letter-spacing:.04em; }
+  .hud .top{ position:absolute; top:12px; left:14px; right:14px; display:flex; justify-content:space-between; gap:12px; }
+  .chip{ background:rgba(10,16,24,.72); border:1px solid #223045; border-radius:8px; padding:6px 10px; backdrop-filter:blur(4px); }
+  .inkbar{ width:150px; height:8px; background:#1a2432; border-radius:4px; overflow:hidden; margin-top:5px; }
+  .inkfill{ height:100%; width:100%; background:linear-gradient(90deg,#2f8fb5,#78dcff); transition:width .08s linear; }
+  .score{ font-size:20px; font-weight:700; color:#fff; }
+  .sub{ color:#8ea3bb; font-size:11px; }
+  .overlay{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    background:radial-gradient(circle at 50% 45%, rgba(8,12,18,.55), rgba(5,7,11,.92)); text-align:center; padding:20px; }
+  .overlay h1{ margin:0 0 6px; font-size:30px; letter-spacing:.16em; }
+  .overlay h1 small{ display:block; font-size:11px; letter-spacing:.4em; color:#7fa8c8; margin-top:6px; }
+  .overlay p{ margin:6px 0; color:#9fb3c9; font-size:13px; line-height:1.9; }
+  .overlay .key{ color:#78dcff; border:1px solid #2b4a63; border-radius:5px; padding:1px 6px; font-size:12px; }
+  .reason{ margin:10px 0 2px; color:#ff9ac4; font-size:15px; font-weight:700; }
+  .big{ font-size:44px; font-weight:800; color:#fff; line-height:1.1; }
+  .hidden{ display:none; }
+  .legend{ position:absolute; left:14px; bottom:10px; color:#6d8299; font-size:11px; }
+  .legend i{ display:inline-block; width:22px; height:3px; vertical-align:middle; margin:0 5px; border-radius:2px; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="cv" width="900" height="600"></canvas>
+  <div class="hud">
+    <div class="top">
+      <div class="chip">墨 <b id="inkNum">100</b><div class="inkbar"><div class="inkfill" id="inkFill"></div></div></div>
+      <div class="chip" style="text-align:center">得点<div class="score" id="scoreNum">0</div><div class="sub" id="bestNum">最高 0</div></div>
+      <div class="chip" style="text-align:right"><div id="lvlNum">第1層</div><div class="sub" id="revNum">逆筆 可</div></div>
+    </div>
+    <div class="legend">潤い墨<i style="background:#78dcff"></i>／乾いた墨<i style="background:#5a6e8c"></i>（破線）</div>
+  </div>
+  <div class="overlay" id="ovStart">
+    <h1>一筆龍<small>ITTSU-RYU</small></h1>
+    <p>墨は乾く。乾いた墨は通れない。<br>唯一の道は<b>逆筆</b>——自分の軌跡を逆走して、墨を潤し直す。</p>
+    <p><span class="key">Space</span> 開始　<span class="key">←→</span>/<span class="key">A D</span> 旋回　<span class="key">Shift</span> 逆筆　<span class="key">Space</span> 疾走　<span class="key">P</span> 休止</p>
+  </div>
+  <div class="overlay hidden" id="ovEnd">
+    <div class="reason" id="endReason">—</div>
+    <div class="big" id="endScore">0</div>
+    <p id="endBest">最高 0</p>
+    <p><span class="key">R</span> で再開</p>
+  </div>
+  <div class="overlay hidden" id="ovPause"><h1>休止中</h1><p><span class="key">P</span> で再開</p></div>
+</div>
+<script>
+(function(){
+"use strict";
+const W=900,H=600;
+const cv=document.getElementById("cv"), ctx=cv.getContext("2d");
+const el=id=>document.getElementById(id);
+const C={
+  SPEED0:168, SPEED_STEP:26, TURN:3.3, DRY:8.0, TRAIL_STEP:5, TRAIL_MAX:2400,
+  INK_MAX:100, INK_FWD:1.1, INK_BACK:9.0, INK_REWET:2.4, ORB_INK:18, ORB_SPAWN:3.2,
+  BLOT_GROW:11, BLOT_MAXBASE:2, SAFE_PTS:26, HEAD_R:7, BOOST:1.55, BOOST_INK:2.6
+};
+let S=null, last=0, keys={};
+
+function drySec(){ return Math.max(5.0, C.DRY - (S.level-1)); }
+function speed(){ return C.SPEED0 + C.SPEED_STEP*(S.level-1); }
+function isWet(p){ return (S.t - p.t) < drySec(); }
+function dist(a,b){ const dx=a.x-b.x, dy=a.y-b.y; return Math.hypot(dx,dy); }
+
+function reset(){
+  const best=parseInt(localStorage.getItem("ittsu_best")||"0",10)||0;
+  S={ state:"READY", t:0, x:150, y:H/2, ang:0, trail:[], ink:C.INK_MAX,
+      score:0, best:best, level:1, dir:1, backIdx:0, reason:"", orbs:[], blots:[],
+      orbTimer:1.2, blotTimer:4.0, boost:0, flash:0 };
+  S.trail.push({x:S.x,y:S.y,t:0});
+  el("ovStart").classList.remove("hidden");
+  el("ovEnd").classList.add("hidden");
+  el("ovPause").classList.add("hidden");
+  syncHud();
+}
+
+function start(){
+  if(S.state==="PLAYING") return;
+  if(S.state==="READY"||S.state==="GAMEOVER"){ reset(); }
+  S.state="PLAYING";
+  el("ovStart").classList.add("hidden");
+  el("ovEnd").classList.add("hidden");
+  el("ovPause").classList.add("hidden");
+}
+
+function gameOver(reason){
+  if(S.state!=="PLAYING") return;
+  S.state="GAMEOVER"; S.reason=reason;
+  if(S.score>S.best){ S.best=S.score; try{ localStorage.setItem("ittsu_best",String(S.best)); }catch(e){} }
+  el("endReason").textContent=reason;
+  el("endScore").textContent=String(S.score);
+  el("endBest").textContent="最高 "+S.best;
+  el("ovEnd").classList.remove("hidden");
+  syncHud();
+}
+
+function syncHud(){
+  el("inkNum").textContent=Math.max(0,Math.round(S.ink));
+  el("inkFill").style.width=Math.max(0,Math.min(100,S.ink))+"%";
+  el("scoreNum").textContent=String(S.score);
+  el("bestNum").textContent="最高 "+S.best;
+  el("lvlNum").textContent="第"+S.level+"層";
+  el("revNum").textContent = S.dir<0 ? "逆筆 中" : (S.trail.length>C.SAFE_PTS ? "逆筆 可" : "逆筆 —");
+  el("revNum").style.color = S.dir<0 ? "#ffb36b" : "#8ea3bb";
+}
+
+// ---------- update ----------
+function update(dt){
+  if(S.state==="PLAYING"){
+    S.t+=dt; S.flash=Math.max(0,S.flash-dt*3);
+    if(S.dir>0) updateForward(dt); else updateRewind(dt);
+    updateOrbs(dt); updateBlots(dt);
+    if(S.ink<=0){ S.ink=0; gameOver("墨切れ（墨ゲージが空になった）"); }
+    if(S.score>=300*S.level && S.level<4){ S.level++; S.flash=1; }
+    syncHud();
+  } else if(S.state==="READY"||S.state==="GAMEOVER"){
+    S.t+=dt*0.25; // 背景の脈動だけ進める
+  }
+}
+
+function updateForward(dt){
+  const turn=(keys.left?-1:0)+(keys.right?1:0);
+  S.ang += turn*C.TURN*dt;
+  let sp=speed();
+  const boosting=!!keys.space;
+  if(boosting) sp*=C.BOOST;
+  const nx=S.x+Math.cos(S.ang)*sp*dt, ny=S.y+Math.sin(S.ang)*sp*dt;
+  // 壁は反射（場外に出さない）。反射は墨を 8 消費するが終了はしない。
+  if(nx<C.HEAD_R||nx>W-C.HEAD_R){
+    S.x=Math.max(C.HEAD_R,Math.min(W-C.HEAD_R,nx)); S.y=ny;
+    S.ang=Math.PI-S.ang; S.ink-=8; pushTrail(); return;
+  }
+  if(ny<C.HEAD_R||ny>H-C.HEAD_R){
+    S.y=Math.max(C.HEAD_R,Math.min(H-C.HEAD_R,ny)); S.x=nx;
+    S.ang=-S.ang; S.ink-=8; pushTrail(); return;
+  }
+  S.x=nx; S.y=ny;
+  S.ink -= (C.INK_FWD + (boosting?C.BOOST_INK:0))*dt;
+  pushTrail();
+  // 自縛判定（直近 SAFE_PTS 点は除外）
+  const lim=Math.max(0,S.trail.length-C.SAFE_PTS);
+  for(let i=0;i<lim;i+=3){
+    const p=S.trail[i];
+    if(!isWet(p) && dist({x:S.x,y:S.y},p)<C.HEAD_R-1){ gameOver("自縛（乾いた墨に接触）"); return; }
+  }
+  collectOrbs();
+  checkBlots();
+}
+
+function pushTrail(){
+  const lastP=S.trail[S.trail.length-1];
+  if(!lastP || dist(lastP,{x:S.x,y:S.y})>=C.TRAIL_STEP){
+    S.trail.push({x:S.x,y:S.y,t:S.t});
+    if(S.trail.length>C.TRAIL_MAX) S.trail.splice(0,S.trail.length-C.TRAIL_MAX);
+  }
+}
+
+function startRewind(){
+  if(S.trail.length<C.SAFE_PTS) return;
+  S.dir=-1; S.backIdx=S.trail.length-1;
+  if(S.ink<1) { gameOver("墨切れ（墨ゲージが空になった）"); }
+}
+
+function updateRewind(dt){
+  const sp=speed()*0.9*dt;
+  S.ink -= C.INK_BACK*dt;
+  const before=Math.floor(S.backIdx);
+  let remain=sp;
+  // 軌跡を逆方向へ辿る
+  while(remain>0 && S.backIdx>0){
+    const step=Math.min(1, remain/C.TRAIL_STEP);
+    S.backIdx-=step; remain-=C.TRAIL_STEP*step;
+  }
+  const after=Math.floor(S.backIdx);
+  // DES §3：通過した点 1 点につき +INK_REWET（点の跨ぎだけを数える）
+  for(let i=before;i>after && i>0;i--){
+    S.trail[i].t=S.t;                       // 潤し直し
+    S.ink=Math.min(C.INK_MAX,S.ink+C.INK_REWET);
+  }
+  const i=Math.max(0,Math.floor(S.backIdx));
+  const p=S.trail[i], q=S.trail[Math.min(S.trail.length-1,i+1)];
+  S.x=p.x; S.y=p.y;
+  if(q) S.ang=Math.atan2(q.y-p.y,q.x-p.x);
+  collectOrbs();
+  checkBlots();
+  if(S.backIdx<=0) endRewind();
+}
+
+function endRewind(){
+  const cut=Math.max(1,Math.floor(S.backIdx)+1);
+  S.trail=S.trail.slice(0,cut);   // 逆走した先の墨は消える（筆が戻る）
+  S.dir=1; S.backIdx=0;
+  const p=S.trail[S.trail.length-1];
+  S.x=p.x; S.y=p.y;
+}
+
+function updateOrbs(dt){
+  S.orbTimer-=dt;
+  if(S.orbTimer<=0){
+    S.orbTimer=C.ORB_SPAWN;
+    for(let k=0;k<8;k++){
+      const x=60+Math.random()*(W-120), y=60+Math.random()*(H-120);
+      if(dist({x,y},{x:S.x,y:S.y})>130){ S.orbs.push({x,y,r:9,ph:Math.random()*6.28}); break; }
+    }
+  }
+  for(const o of S.orbs) o.ph+=dt*3;
+}
+
+function collectOrbs(){
+  for(let i=S.orbs.length-1;i>=0;i--){
+    const o=S.orbs[i];
+    if(dist({x:S.x,y:S.y},o)<20){
+      S.orbs.splice(i,1);
+      S.ink=Math.min(C.INK_MAX,S.ink+C.ORB_INK);
+      S.score+=10*S.level;
+      S.flash=Math.max(S.flash,.6);
+    }
+  }
+}
+
+function updateBlots(dt){
+  S.blotTimer-=dt;
+  const maxB=C.BLOT_MAXBASE+(S.level-1);
+  if(S.blotTimer<=0 && S.blots.length<maxB){
+    S.blotTimer=5.5;
+    for(let k=0;k<10;k++){
+      const x=80+Math.random()*(W-160), y=80+Math.random()*(H-160);
+      if(dist({x,y},{x:S.x,y:S.y})>150){ S.blots.push({x,y,r:14,life:0}); break; }
+    }
+  }
+  for(let i=S.blots.length-1;i>=0;i--){
+    const b=S.blots[i];
+    b.r+=C.BLOT_GROW*dt; b.life+=dt;
+    if(b.r>92) { b.fade=(b.fade||0)+dt*2; if(b.fade>1) S.blots.splice(i,1); }
+  }
+}
+
+function checkBlots(){
+  for(const b of S.blots){
+    if(dist({x:S.x,y:S.y},b)<b.r+C.HEAD_R-2){ gameOver("墨滴（障害に接触）"); return; }
+  }
+}
+
+// ---------- draw ----------
+function draw(){
+  // 背景
+  const g=ctx.createRadialGradient(W*.5,H*.42,60,W*.5,H*.5,Math.max(W,H)*.75);
+  g.addColorStop(0,"#141c28"); g.addColorStop(1,"#080b11");
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  if(S.flash>0){ ctx.fillStyle="rgba(120,220,255,"+(S.flash*0.05)+")"; ctx.fillRect(0,0,W,H); }
+
+  // 墨滴
+  for(const b of S.blots){
+    const a=(b.fade? Math.max(0,1-b.fade):1)*0.55;
+    const bg=ctx.createRadialGradient(b.x,b.y,2,b.x,b.y,b.r);
+    bg.addColorStop(0,"rgba(255,119,180,"+(a*0.9)+")");
+    bg.addColorStop(.55,"rgba(150,60,120,"+(a*0.55)+")");
+    bg.addColorStop(1,"rgba(60,20,50,0)");
+    ctx.fillStyle=bg; ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,6.2832); ctx.fill();
+    ctx.save(); ctx.setLineDash([5,6]); ctx.strokeStyle="rgba(255,119,180,"+(a*.7)+")";
+    ctx.lineWidth=1.2; ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,6.2832); ctx.stroke(); ctx.restore();
+  }
+
+  // 霊珠
+  for(const o of S.orbs){
+    const s=1+Math.sin(o.ph)*0.16;
+    ctx.save(); ctx.shadowColor="rgba(120,220,255,.9)"; ctx.shadowBlur=16;
+    ctx.fillStyle="rgba(200,245,255,.95)";
+    ctx.beginPath(); ctx.arc(o.x,o.y,o.r*s,0,6.2832); ctx.fill(); ctx.restore();
+    ctx.strokeStyle="rgba(120,220,255,.55)"; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.arc(o.x,o.y,o.r*1.9*s,0,6.2832); ctx.stroke();
+  }
+
+  // 軌跡（潤い＝連続線＋発光／乾燥＝破線）
+  drawTrail();
+
+  // 龍頭
+  drawHead();
+
+  if(S.state!=="PLAYING" && S.state!=="PAUSE") drawIdleHead();
+}
+
+function drawTrail(){
+  if(S.trail.length<2) return;
+  let i=0;
+  while(i<S.trail.length-1){
+    const wet=isWet(S.trail[i]);
+    let j=i;
+    while(j<S.trail.length-1 && isWet(S.trail[j])===wet) j++;
+    ctx.save();
+    ctx.lineCap="round"; ctx.lineJoin="round";
+    if(wet){
+      ctx.strokeStyle="rgba(120,220,255,.86)"; ctx.lineWidth=6;
+      ctx.shadowColor="rgba(80,190,255,.75)"; ctx.shadowBlur=12;
+    }else{
+      ctx.strokeStyle="rgba(90,110,140,.5)"; ctx.lineWidth=3.4;
+      ctx.setLineDash([10,7]); ctx.shadowBlur=0;
+    }
+    ctx.beginPath(); ctx.moveTo(S.trail[i].x,S.trail[i].y);
+    for(let k=i+1;k<=j;k++) ctx.lineTo(S.trail[k].x,S.trail[k].y);
+    ctx.stroke(); ctx.restore();
+    i=j;
+  }
+}
+
+function drawHead(){
+  const rew=S.dir<0;
+  ctx.save();
+  ctx.translate(S.x,S.y);
+  ctx.shadowColor=rew?"rgba(255,179,107,.9)":"rgba(120,220,255,.9)";
+  ctx.shadowBlur=18;
+  const hg=ctx.createRadialGradient(0,0,1,0,0,C.HEAD_R*2.4);
+  hg.addColorStop(0,"#ffffff"); hg.addColorStop(.5,rew?"#ffc78a":"#bfefff"); hg.addColorStop(1,"rgba(0,0,0,0)");
+  ctx.fillStyle=hg; ctx.beginPath(); ctx.arc(0,0,C.HEAD_R*2.4,0,6.2832); ctx.fill();
+  ctx.shadowBlur=0;
+  ctx.rotate(S.ang);
+  ctx.fillStyle=rew?"#ffcf9b":"#e8fbff";
+  ctx.beginPath(); ctx.ellipse(3,0,C.HEAD_R*1.5,C.HEAD_R*0.95,0,0,6.2832); ctx.fill();
+  ctx.fillStyle="#0a1018";
+  ctx.beginPath(); ctx.arc(5,-3,1.9,0,6.2832); ctx.arc(5,3,1.9,0,6.2832); ctx.fill();
+  ctx.restore();
+}
+
+function drawIdleHead(){
+  ctx.save(); ctx.globalAlpha=.55;
+  ctx.fillStyle="rgba(200,240,255,.9)";
+  ctx.beginPath(); ctx.arc(S.x,S.y,C.HEAD_R,0,6.2832); ctx.fill();
+  ctx.restore();
+}
+
+// ---------- loop ----------
+function frame(ts){
+  if(!last) last=ts;
+  let dt=(ts-last)/1000; last=ts;
+  if(dt>1/30) dt=1/30;
+  if(S.state==="PLAYING"||S.state==="READY"||S.state==="GAMEOVER") update(dt);
+  draw();
+  requestAnimationFrame(frame);
+}
+
+// ---------- input ----------
+window.addEventListener("keydown",e=>{
+  const k=e.key.toLowerCase();
+  if(["arrowleft","arrowright","arrowup","arrowdown"," "].includes(k)) e.preventDefault();
+  if(k==="arrowleft"||k==="a") keys.left=true;
+  if(k==="arrowright"||k==="d") keys.right=true;
+  if(k===" ") keys.space=true;
+  if(k==="shift"){
+    if(S.state==="PLAYING" && S.dir>0) startRewind();
+  }
+  if(k===" " && (S.state==="READY"||S.state==="GAMEOVER")) start();
+  if(k==="r" && S.state==="GAMEOVER") start();
+  if(k==="p"){
+    if(S.state==="PLAYING"){ S.state="PAUSE"; el("ovPause").classList.remove("hidden"); }
+    else if(S.state==="PAUSE"){ S.state="PLAYING"; el("ovPause").classList.add("hidden"); }
+  }
+},{passive:false});
+
+window.addEventListener("keyup",e=>{
+  const k=e.key.toLowerCase();
+  if(k==="arrowleft"||k==="a") keys.left=false;
+  if(k==="arrowright"||k==="d") keys.right=false;
+  if(k===" ") keys.space=false;
+  if(k==="shift" && S.dir<0) endRewind();
+});
+
+window.addEventListener("blur",()=>{ keys={}; });
+
+reset();
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

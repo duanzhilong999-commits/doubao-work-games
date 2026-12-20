@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: games-portal
+    runtime: static
+    buildCommand: ""
+    staticPublishPath: .
+    pullRequestPreviewsEnabled: false

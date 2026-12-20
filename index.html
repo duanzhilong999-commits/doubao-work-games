@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>游戏厅 · 豆包工作小游戏合集</title>
+<meta name="description" content="豆包工作期间开发的 11 组原创小游戏，12 个可玩入口，全部纯静态、离线可运行。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='14' fill='%23f3c15c'/%3E%3Ctext x='32' y='45' font-size='34' text-anchor='middle' font-family='sans-serif' font-weight='700' fill='%23090d14'%3E游%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#060a11; --bg2:#0a111c; --panel:#0d1522; --panel2:#111b2a;
+    --line:#1b2739; --line2:#243449;
+    --text:#e8eef8; --dim:#93a3ba; --dim2:#63748c;
+    --gold:#f3c15c; --gold2:#ffe3a3; --cyan:#5ad6ff; --green:#58d68d;
+    --violet:#b390ff; --pink:#ff86b3; --orange:#ffab5e;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:
+      radial-gradient(1100px 620px at 12% -10%, rgba(90,214,255,.10), transparent 60%),
+      radial-gradient(900px 560px at 88% 0%, rgba(243,193,92,.10), transparent 62%),
+      linear-gradient(180deg,var(--bg2),var(--bg) 46%);
+    color:var(--text);
+    font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,-apple-system,"Segoe UI",sans-serif;
+    line-height:1.6; min-height:100vh;
+  }
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px 64px}
+
+  /* ---------- top ---------- */
+  header{padding:18px 0 0}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:14px}
+  .brand{display:flex;align-items:center;gap:11px;min-width:0}
+  .mark{
+    width:38px;height:38px;border-radius:12px;flex:0 0 auto;
+    background:linear-gradient(145deg,var(--gold),#b98a22);
+    color:#0a0f18;display:grid;place-items:center;font-weight:900;font-size:20px;
+    box-shadow:0 6px 18px rgba(243,193,92,.22), inset 0 1px 0 rgba(255,255,255,.45);
+  }
+  .brand b{font-size:15px;letter-spacing:.5px;display:block}
+  .brand small{display:block;color:var(--dim2);font-size:10px;letter-spacing:2.4px;margin-top:1px}
+  .top-actions{display:flex;align-items:center;gap:8px}
+  .pill{
+    border:1px solid var(--line2);background:rgba(13,21,34,.7);color:var(--dim);
+    font-size:11.5px;padding:7px 12px;border-radius:999px;white-space:nowrap
+  }
+  .pill b{color:var(--gold2)}
+
+  /* ---------- hero ---------- */
+  .hero{padding:46px 0 26px}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;font-size:11px;letter-spacing:2.6px;
+    color:var(--gold);border:1px solid rgba(243,193,92,.32);border-radius:999px;
+    padding:6px 12px;background:rgba(243,193,92,.07);margin-bottom:16px
+  }
+  h1{
+    margin:0;font-size:clamp(30px,5.4vw,50px);line-height:1.12;letter-spacing:1px;
+    font-weight:900;
+    background:linear-gradient(100deg,#fff 10%,#ffe6b4 55%,#f3c15c 92%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .lede{margin:14px 0 0;max-width:640px;color:var(--dim);font-size:14px}
+  .lede b{color:var(--text)}
+  .stats{display:flex;flex-wrap:wrap;gap:26px;margin-top:24px}
+  .stat b{display:block;font-size:24px;font-weight:900;color:var(--gold2);font-variant-numeric:tabular-nums}
+  .stat span{font-size:11px;color:var(--dim2);letter-spacing:1px}
+
+  /* ---------- controls ---------- */
+  .controls{
+    display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
+    margin:26px 0 18px;padding:12px;border:1px solid var(--line);border-radius:14px;
+    background:linear-gradient(180deg,rgba(17,27,42,.8),rgba(10,17,28,.8));
+  }
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{
+    appearance:none;border:1px solid var(--line2);background:#0b1420;color:var(--dim);
+    font-size:12px;padding:7px 13px;border-radius:999px;cursor:pointer;transition:.15s;
+    font-family:inherit
+  }
+  .chip:hover{color:var(--text);border-color:#33507a}
+  .chip.on{background:rgba(243,193,92,.14);border-color:rgba(243,193,92,.55);color:var(--gold2)}
+  .chip i{font-style:normal;color:var(--dim2);margin-left:5px;font-size:10.5px}
+  .chip.on i{color:var(--gold)}
+  .search{position:relative;flex:1 1 220px;max-width:300px}
+  .search input{
+    width:100%;background:#080e18;border:1px solid var(--line2);border-radius:10px;
+    color:var(--text);font-size:13px;padding:9px 12px 9px 32px;outline:none;font-family:inherit
+  }
+  .search input:focus{border-color:rgba(90,214,255,.6);box-shadow:0 0 0 3px rgba(90,214,255,.10)}
+  .search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);opacity:.5}
+
+  /* ---------- grid ---------- */
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .card{
+    position:relative;display:flex;flex-direction:column;gap:0;
+    border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+    background:linear-gradient(180deg,var(--panel2),var(--panel));
+    transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;
+    min-height:100%
+  }
+  .card:hover{transform:translateY(-3px);border-color:#33507a;box-shadow:0 18px 40px -18px rgba(0,0,0,.9)}
+  .card:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+  .thumb{
+    position:relative;height:118px;display:grid;place-items:center;overflow:hidden;
+    background:
+      radial-gradient(120% 120% at 18% 10%, rgba(255,255,255,.13), transparent 55%),
+      linear-gradient(145deg,var(--c1),var(--c2));
+  }
+  .thumb::after{
+    content:"";position:absolute;inset:0;
+    background-image:linear-gradient(rgba(255,255,255,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.10) 1px,transparent 1px);
+    background-size:26px 26px;opacity:.28;mask-image:radial-gradient(circle at 50% 40%,#000 30%,transparent 78%);
+  }
+  .glyph{font-size:46px;filter:drop-shadow(0 8px 16px rgba(0,0,0,.45));position:relative;z-index:1}
+  .badge{
+    position:absolute;top:10px;left:10px;z-index:2;font-size:10px;letter-spacing:1px;
+    padding:3px 8px;border-radius:999px;background:rgba(6,10,17,.62);border:1px solid rgba(255,255,255,.22);
+    color:#fff;backdrop-filter:blur(4px)
+  }
+  .badge.hot{background:rgba(243,193,92,.92);border-color:transparent;color:#20180a;font-weight:800}
+  .badge.new{background:rgba(88,214,141,.9);border-color:transparent;color:#07210f;font-weight:800}
+  .body{padding:14px 15px 15px;display:flex;flex-direction:column;gap:8px;flex:1}
+  .title-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .title-row h3{margin:0;font-size:16px;letter-spacing:.2px}
+  .title-row .en{font-size:9px;letter-spacing:1.6px;color:var(--dim2);white-space:nowrap;font-family:ui-monospace,Consolas,monospace}
+  .desc{margin:0;font-size:12.5px;color:var(--dim);line-height:1.65;min-height:42px}
+  .tags{display:flex;flex-wrap:wrap;gap:5px}
+  .tag{font-size:10px;color:#b9c8dd;border:1px solid var(--line2);background:#0a1320;border-radius:6px;padding:2px 7px}
+  .meta-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:6px;border-top:1px dashed #182437}
+  .meta{font-size:10.5px;color:var(--dim2);font-family:ui-monospace,Consolas,monospace}
+  .go{font-size:11.5px;color:var(--gold2);display:inline-flex;align-items:center;gap:5px;font-weight:700}
+  .card:hover .go{color:#fff}
+  .go svg{transition:transform .18s}
+  .card:hover .go svg{transform:translateX(3px)}
+
+  /* ---------- notes ---------- */
+  .notes{margin-top:34px;border:1px solid var(--line);border-radius:14px;background:rgba(13,21,34,.62);padding:0 16px}
+  .notes summary{cursor:pointer;list-style:none;padding:15px 0;font-size:13px;color:var(--text);display:flex;align-items:center;gap:9px}
+  .notes summary::-webkit-details-marker{display:none}
+  .notes summary::after{content:"展开";margin-left:auto;font-size:10.5px;color:var(--dim2)}
+  .notes[open] summary::after{content:"收起"}
+  .notes summary .dot{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold)}
+  .note-body{padding:0 0 16px;border-top:1px solid #162234;font-size:12.5px;color:var(--dim)}
+  .note-body h4{margin:14px 0 6px;font-size:12px;color:var(--gold2);letter-spacing:.6px}
+  .note-body ul{margin:0;padding-left:18px}
+  .note-body li{margin:5px 0}
+  .note-body code{font-family:ui-monospace,Consolas,monospace;font-size:11px;background:#0a1320;border:1px solid var(--line2);border-radius:5px;padding:1px 5px;color:#cfe2f7}
+  .keep{color:var(--green)} .merge{color:var(--orange)}
+
+  footer{margin-top:36px;padding-top:18px;border-top:1px solid #131c2b;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;color:var(--dim2);font-size:11px}
+  footer b{color:var(--dim)}
+
+  .empty{grid-column:1/-1;padding:48px 16px;text-align:center;color:var(--dim2);border:1px dashed #22314a;border-radius:14px}
+  .empty b{display:block;color:var(--dim);margin-bottom:6px;font-size:14px}
+
+  @media (max-width:980px){.grid{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:620px){
+    .wrap{padding:0 14px 48px}
+    .hero{padding:30px 0 18px}
+    .stats{gap:18px}
+    .grid{grid-template-columns:1fr;gap:12px}
+    .thumb{height:104px}
+    .controls{padding:10px}
+    .search{max-width:none;flex:1 1 100%}
+    .pill{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="topbar">
+      <div class="brand">
+        <div class="mark">游</div>
+        <div>
+          <b>豆包工作 · 小游戏合集</b>
+          <small>GAME SHELF / 2026</small>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="pill">静态站点 · <b>0</b> 外部依赖</span>
+        <span class="pill">全部可离线</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow">DOUBAO WORK · GAMES</div>
+    <h1>十一个作品，一个入口</h1>
+    <p class="lede">密码锁竞速、一笔画墨龙、星尘解谜、密室逃脱、推理合集……<b>12 个可玩入口</b>统一收进这里。每款都是独立单文件网页，点开即玩，进度存在本机浏览器。</p>
+    <div class="stats">
+      <div class="stat"><b>11</b><span>组原创作品</span></div>
+      <div class="stat"><b>12</b><span>个可玩入口</span></div>
+      <div class="stat"><b>20</b><span>合集中小关卡</span></div>
+      <div class="stat"><b>0</b><span>外部依赖</span></div>
+    </div>
+  </section>
+
+  <div class="controls">
+    <div class="chips" id="chips"></div>
+    <label class="search">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#93a3ba" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+      <input id="q" type="search" placeholder="搜游戏名、玩法、关键词…" autocomplete="off">
+    </label>
+  </div>
+
+  <main class="grid" id="grid"></main>
+
+  <details class="notes">
+    <summary><span class="dot"></span>整理说明：重复项怎么处理的（点开看）</summary>
+    <div class="note-body">
+      <h4>发现的重复</h4>
+      <ul>
+        <li><span class="merge">数织 Nonogram 出现 2 次</span>：〈推理小集〉里是三关版（5×5 / 6×6 / 8×8），〈逻辑推理游戏集〉里是爱心 / 笑脸两题版。同一玩法的两套题，<b>两版都保留</b>，在各自合集里进入，没有重复收录成两张卡。</li>
+        <li><span class="merge">百密一疏出现 2 次</span>：〈金库巡查官〉是限时找破绽的反应游戏，〈万机阁机关密室〉是五重机关密室逃脱。同名不同玩法，<b>作为两个入口保留</b>，卡片上已分别标注。</li>
+      </ul>
+      <h4>没有重复的部分</h4>
+      <ul>
+        <li>太空大战、痴人说梦、球场大乱斗、一筆龍、拾光、谜锁竞速、侦探四案、生物七关，各自唯一。</li>
+        <li>WorkBuddy 那份作品集只盘点了 3 个合集（逻辑 / 侦探 / 生物），漏掉了另外 8 个入口；这一版已全部补齐。</li>
+      </ul>
+      <h4>没有收进来的文件</h4>
+      <ul>
+        <li><code>my-games-portfolio.html</code>：索引页本身，不作为游戏。</li>
+        <li><code>_shots/dom-*.html</code>：早期的自检快照，不是可玩页面。</li>
+        <li><code>brave-dogs.html</code>、<code>beijing-english-listening.html</code>、<code>berlin-travel-plan.html</code>：动画 / 听力卷 / 旅行计划，属于非游戏互动作品，暂不占游戏入口；需要的话可以加一个「其他作品」分区。</li>
+      </ul>
+      <h4>为部署做的处理</h4>
+      <ul>
+        <li>中文文件名统一改成 ASCII 目录名（如 <code>谜锁竞速.html → games/lock-racing/</code>），避免 URL 编码在 Render / CDN 上出现 404。</li>
+        <li>合集内部的相对链接已同步改写；两处外链字体（miaoda.feishu.cn）已移除，改用系统字体，页面不再依赖任何外部请求。</li>
+        <li>背景图 <code>assets/room-bg.jpg</code> 随密室与推理小集一起复制，路径保持相对。</li>
+      </ul>
+    </div>
+  </details>
+
+  <footer>
+    <span>共 <b>11</b> 组作品 · 全部静态 HTML · 可直接部署到 Render / GitHub Pages / 任意静态托管</span>
+    <span>存档保存在各自浏览器的 localStorage，换域名即新档</span>
+  </footer>
+</div>
+
+<script>
+const GAMES = [
+  {
+    id:'lock-racing', name:'谜锁竞速', en:'LOCK RACING', glyph:'🔐',
+    desc:'3 位起密码锁竞速：个人练习、十锁积分擂台、实时 PK，外加 2→10 位闯关模式。',
+    tags:['竞速','密码推理','积分排行','闯关'], cat:'竞速', meta:'2~10 位 · 四玩法 · 有存档',
+    href:'games/lock-racing/', c1:'#3a2a12', c2:'#0d1522', badge:'主力', badgeType:'hot'
+  },
+  {
+    id:'itsuryu', name:'一筆龍', en:'ITTSU-RYU', glyph:'🐉',
+    desc:'墨会干，干了就过不去。唯一的路是「逆笔」——沿自己的轨迹倒着走，把墨重新润开。',
+    tags:['街机','一笔画','日式','键盘'], cat:'街机', meta:'4 层 · 墨量管理 · 键盘操作',
+    href:'games/itsuryu/', c1:'#123244', c2:'#080f18'
+  },
+  {
+    id:'gather-light', name:'拾光', en:'GATHER THE LIGHT', glyph:'✨',
+    desc:'按住牵引星尘，绕开旋转的光栅与引力井，把散落的星光送进门里。',
+    tags:['解谜','氛围','多章节'], cat:'解谜', meta:'6 章 · 鼠标/触屏',
+    href:'games/gather-light/', c1:'#1b2140', c2:'#080c16'
+  },
+  {
+    id:'football', name:'球场大乱斗', en:'FOUL PLAY', glyph:'⚽',
+    desc:'你是混进球场的外来捣蛋鬼：溜到场边，把水调包成蛊惑水，等有人喝下去。',
+    tags:['潜行','恶搞','即时'], cat:'街机', meta:'单局 3~5 分钟 · 键盘',
+    href:'games/football/', c1:'#123a26', c2:'#08120d'
+  },
+  {
+    id:'space-battle', name:'2D 太空大战', en:'SPACE BATTLE', glyph:'🚀',
+    desc:'最早期的那款练手作：躲陨石、点射敌机、撑住血条，纯 Canvas 手写。',
+    tags:['射击','街机','怀旧'], cat:'街机', meta:'无尽波次 · 键盘/鼠标',
+    href:'games/space-battle/', c1:'#101a3a', c2:'#070a12'
+  },
+  {
+    id:'story-chain', name:'痴人说梦', en:'STORY CHAIN', glyph:'📖',
+    desc:'故事接龙：定主题、排顺序、每人一句往下编，适合聚会或两个人互相挖坑。',
+    tags:['聚会','文字','多人'], cat:'聚会', meta:'本地轮流 · 多主题',
+    href:'games/story-chain/', c1:'#2a1630', c2:'#0d0a14'
+  },
+  {
+    id:'vault-inspector', name:'百密一疏 · 金库巡查官', en:'VAULT INSPECTOR', glyph:'🔍',
+    desc:'满屏一模一样的保险门，只有一扇有破绽：色调微差、锁盘偏转、裂痕或缺铆钉。限时找出来。',
+    tags:['找茬','反应','连击'], cat:'解谜', meta:'无限关 · 3 条命 · 倒计时',
+    href:'games/vault-inspector/', c1:'#2b2416', c2:'#0c0f14'
+  },
+  {
+    id:'secret-room', name:'百密一疏 · 万机阁密室', en:'SECRET ROOM', glyph:'🏮',
+    desc:'中国风水墨密室：卦门、印序、五行机、烛影、机簧，五重机关各藏一处疏漏。',
+    tags:['密室逃脱','水墨','解谜'], cat:'解谜', meta:'5 关 · 键盘/触屏',
+    href:'games/secret-room/', c1:'#2a1a16', c2:'#0d0b0a'
+  },
+  {
+    id:'logic-pack', name:'推理小集 · 4 合 1', en:'PUZZLE PACK', glyph:'🧩',
+    desc:'谁在说谎（三桩证词谜案）、逻辑排位（拖人入座）、图形寻律（八式序列）、数织（三关）。',
+    tags:['合集','文字推理','图形'], cat:'合集', meta:'4 款 · 含数织三关版',
+    href:'games/logic-pack/', c1:'#1c2a2a', c2:'#0a1012'
+  },
+  {
+    id:'logic-lab', name:'逻辑推理游戏集', en:'LOGIC LAB', glyph:'🧠',
+    desc:'数独（唯一解生成）、数织（爱心/笑脸）、骑士与无赖、爱因斯坦「谁养鱼」、入门网格推理。',
+    tags:['合集','数独','说谎者'], cat:'合集', meta:'5 模块 · 三档难度',
+    href:'games/logic-lab/', c1:'#1a2436', c2:'#090d15'
+  },
+  {
+    id:'detective', name:'东野圭吾风 · 推理破案', en:'DETECTIVE', glyph:'🕵️',
+    desc:'四桩原创案件：密室、消失的四十分钟、三句供词、雨夜红衣人。借风格，不抄剧情。',
+    tags:['合集','案件','选择题'], cat:'合集', meta:'4 案 · 即时判分 + 解析',
+    href:'games/detective/', c1:'#2d1a22', c2:'#0d090c'
+  },
+  {
+    id:'biology', name:'高中生物推理游戏集', en:'BIOLOGY', glyph:'🧬',
+    desc:'细胞器配对、孟德尔方格、光合曲线、中心法则、有丝/减数分裂排序，共 7 关。',
+    tags:['合集','学科','教学'], cat:'合集', meta:'7 关 · 即时判分',
+    href:'games/biology/', c1:'#122e26', c2:'#08120f'
+  }
+];
+
+const CATS = [
+  {key:'all', label:'全部'},
+  {key:'竞速', label:'竞速对战'},
+  {key:'解谜', label:'解谜推理'},
+  {key:'街机', label:'街机操作'},
+  {key:'合集', label:'推理合集'},
+  {key:'聚会', label:'聚会文字'}
+];
+
+const grid = document.getElementById('grid');
+const chips = document.getElementById('chips');
+const q = document.getElementById('q');
+let cat = 'all';
+
+function renderChips(){
+  chips.innerHTML = CATS.map(c => {
+    const n = c.key === 'all' ? GAMES.length : GAMES.filter(g => g.cat === c.key).length;
+    return `<button class="chip${cat === c.key ? ' on' : ''}" data-cat="${c.key}">${c.label}<i>${n}</i></button>`;
+  }).join('');
+  [...chips.querySelectorAll('.chip')].forEach(b => {
+    b.onclick = () => { cat = b.dataset.cat; renderChips(); render(); };
+  });
+}
+
+function card(g){
+  const badge = g.badge ? `<span class="badge ${g.badgeType || ''}">${g.badge}</span>` : '';
+  return `<a class="card" href="${g.href}" target="_blank" rel="noopener" data-id="${g.id}">
+    <div class="thumb" style="--c1:${g.c1};--c2:${g.c2}">
+      ${badge}
+      <span class="glyph" aria-hidden="true">${g.glyph}</span>
+    </div>
+    <div class="body">
+      <div class="title-row"><h3>${g.name}</h3><span class="en">${g.en}</span></div>
+      <p class="desc">${g.desc}</p>
+      <div class="tags">${g.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+      <div class="meta-row">
+        <span class="meta">${g.meta}</span>
+        <span class="go">进入
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+        </span>
+      </div>
+    </div>
+  </a>`;
+}
+
+function render(){
+  const kw = q.value.trim().toLowerCase();
+  const list = GAMES.filter(g => {
+    if (cat !== 'all' && g.cat !== cat) return false;
+    if (!kw) return true;
+    return (g.name + g.en + g.desc + g.tags.join(' ') + g.meta).toLowerCase().includes(kw);
+  });
+  grid.innerHTML = list.length ? list.map(card).join('') :
+    `<div class="empty"><b>没有匹配的游戏</b>换个关键词，或点「全部」看看。</div>`;
+}
+
+q.addEventListener('input', render);
+renderChips();
+render();
+</script>
+</body>
+</html>
